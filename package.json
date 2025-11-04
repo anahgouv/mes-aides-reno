@@ -10,7 +10,7 @@
     "prettier:check": "prettier --check --ignore-unknown .",
     "postbuild": "cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next",
     "start": "node .next/standalone/server.js",
-    "compute-taxe-fonciere": "deno run --allow-read --allow-net --allow-write --allow-env lib/computeTaxeFoncierePopulation.ts"
+    "compute-taxe-fonciere": "./scripts/compute-taxe-fonciere.sh"
   },
   "main": "index.js",
   "files": [
@@ -45,7 +45,6 @@
     "csv-stringify": "^6.6.0",
     "d3": "^7.9.0",
     "date-fns": "^4.1.0",
-    "deno": "^2.2.12",
     "follow-redirects": "^1.15.9",
     "framer-motion": "^11.0.22",
     "maplibre-gl": "5.1.1",

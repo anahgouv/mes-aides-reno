@@ -5,6 +5,10 @@
 /.pnp
 .pnp.js
 
+# alternative package managers
+bun.lock
+bun.lockb
+
 # testing
 /coverage
 
