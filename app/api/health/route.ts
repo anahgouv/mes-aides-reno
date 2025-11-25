@@ -7,12 +7,13 @@ import { NextResponse } from 'next/server'
  * @returns JSON response with health status
  */
 export async function GET() {
+  const isMaintenanceMode = process.env.MAINTENANCE_MODE === 'true'
+
   const health = {
-    status: 'healthy',
+    status: isMaintenanceMode ? 'maintenance' : 'healthy',
     timestamp: new Date().toISOString(),
     version: process.env.NEXT_PUBLIC_COMMIT_ID || 'unknown',
     uptime: process.uptime(),
-    environment: process.env.NODE_ENV || 'development',
   }
 
   return NextResponse.json(health, { status: 200 })

@@ -1,0 +1,623 @@
+include:
+  - local: '.infra/.gitlab/extends/common.yml'
+  - local: '.infra/.gitlab/extends/rules.yml'
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+
+variables:
+  CONTAINER_REGISTRY: france-renov-docker-hosted-repo.anah.fr
+  CONTAINER_HOSTED: france-renov-docker-group-repo.anah.fr
+  CONTAINER_IMAGE: mair-app
+  NODE_IMAGE: "node:22-alpine3.22"
+  ALPINE_IMAGE: "alpine:3.22"
+  CURL_IMAGE: "curlimages/curl:8.17.0"
+  DOCKER_CLI_IMAGE: "docker:27.5.1-cli"
+  # Shell linting images
+  SHELLCHECK_IMAGE: "koalaman/shellcheck-alpine:v0.11.0"
+  SHFMT_IMAGE: "mvdan/shfmt:v3.12.0-alpine"
+  # Quality analysis image
+  SONAR_IMAGE: "sonarsource/sonar-scanner-cli:11.5"
+  # GitLab CI feature flags
+  FF_USE_FASTZIP: "true"
+  FF_TIMESTAMPS: "true"
+  FF_SCRIPT_SECTIONS: "true"
+  ARTIFACT_COMPRESSION_LEVEL: fastest
+  CACHE_COMPRESSION_LEVEL: fastest
+  SAST_EXCLUDED_ANALYZERS: "spotbugs"
+  AST_ENABLE_MR_PIPELINES: "true"
+  SONAR_QUALITYGATE_WAIT: "true"
+
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE !~ /draft/i
+    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_COMMIT_BRANCH == "main"
+    # Format: 1.0.0-dev.1, 1.0.0-rc.1, ou 1.0.0 (prod)
+    - if: $CI_COMMIT_TAG =~ /^(\d+\.\d+\.\d+)(-(dev|rc)\.\d+)?$/i
+
+stages:
+  - build
+  - test
+  - quality
+  - build-image
+  - deploy
+  - release
+
+# =================================================================
+# Build Stage
+# =================================================================
+build-deps:
+  stage: build
+  extends: .rules-quality
+  timeout: 30 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - scheduler_failure
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - .yarn-cache/
+      - .next/cache/
+    when: always
+    policy: pull-push
+  script:
+    - mkdir -p .yarn-cache .next/cache
+    - |
+      docker run --rm \
+        -v "${CI_PROJECT_DIR}:/app" \
+        -v "${CI_PROJECT_DIR}/.yarn-cache:/app/.yarn-cache" \
+        -v "${CI_PROJECT_DIR}/.next/cache:/app/.next/cache" \
+        -w /app \
+        -e YARN_CACHE_FOLDER=/app/.yarn-cache \
+        ${NODE_IMAGE} \
+        sh -c "apk add --no-cache libc6-compat && yarn install --frozen-lockfile && yarn build"
+  artifacts:
+    paths:
+      - node_modules/
+      - .next/
+    exclude:
+      - node_modules/.cache/**/*
+    expire_in: 1 day
+
+# CONSERVER CE STAGE COMMENTÉ TANT QUE LE RUNNER "docker" N'EST PAS CORRECTEMENT CONFIGURÉ (TÂCHE EN COURS CÔTÉ SIDP/EOLAS)
+#build-deps:
+#  stage: build
+#  image: ${NODE_IMAGE}
+#  tags:
+#    - docker
+#  extends: .rules-quality
+#  timeout: 30 minutes
+#  retry:
+#    max: 2
+#    when:
+#      - runner_system_failure
+#      - stuck_or_timeout_failure
+#      - scheduler_failure
+#  before_script:
+#    - apk add --no-cache libc6-compat
+#  script:
+#    - yarn install --frozen-lockfile
+#    - yarn build
+#  artifacts:
+#    paths:
+#      - node_modules/
+#      - .next/
+#    expire_in: 1 day
+#  cache:
+#    key:
+#      files:
+#        - yarn.lock
+#    paths:
+#      - .yarn-cache/
+#    when: always
+#    policy: pull-push
+
+# =================================================================
+# Test Stage
+# =================================================================
+lint:
+  stage: test
+  image: ${NODE_IMAGE}
+  tags:
+    - docker
+  extends: .rules-quality
+  timeout: 15 minutes
+  needs: ["build-deps"]
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - .yarn-cache/
+    policy: pull
+  script:
+    - yarn lint
+  # TODO: Retirer allow_failure une fois les erreurs de lint corrigées
+  allow_failure: true
+
+type-check:
+  stage: test
+  image: ${NODE_IMAGE}
+  tags:
+    - docker
+  extends: .rules-quality
+  timeout: 15 minutes
+  needs: ["build-deps"]
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - .yarn-cache/
+    policy: pull
+  script:
+    - yarn type-check
+  # TODO: Retirer allow_failure une fois les erreurs TypeScript corrigées
+  allow_failure: true
+
+test:
+  stage: test
+  image: ${NODE_IMAGE}
+  tags:
+    - docker
+  extends:
+    - .rules-quality
+    - .test-artifact
+  timeout: 30 minutes
+  needs: ["build-deps"]
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - .yarn-cache/
+    policy: pull
+  script:
+    - yarn test --coverage
+
+# ---------------------------------------------------------------------
+# Security Audit (bloquant sur vulnérabilités critiques/high)
+# ---------------------------------------------------------------------
+deps-audit:
+  stage: test
+  image: ${NODE_IMAGE}
+  tags:
+    - docker
+  extends: .rules-quality
+  timeout: 10 minutes
+  needs: []
+  script:
+    - yarn audit --level high
+  allow_failure: false
+
+# ---------------------------------------------------------------------
+# Shell Script Linting
+# ---------------------------------------------------------------------
+shellcheck:
+  stage: test
+  image: ${SHELLCHECK_IMAGE}
+  tags:
+    - docker
+  needs: []
+  timeout: 5 minutes
+  script:
+    - echo "Checking shell scripts..."
+    - find . -name "*.sh" -not -path "./.git/*" -not -path "./node_modules/*" -print0 | xargs -0 shellcheck --severity=warning
+  rules:
+    # Auto-run si fichiers .sh modifies (bloquant)
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/*.sh"
+      when: always
+    - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
+      changes:
+        - "**/*.sh"
+      when: always
+    # Manuel sinon sur MR (non-bloquant)
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: true
+    - when: never
+
+shfmt:
+  stage: test
+  image: ${SHFMT_IMAGE}
+  tags:
+    - docker
+  needs: []
+  timeout: 5 minutes
+  script:
+    - echo "Checking shell script formatting..."
+    - find . -name "*.sh" -not -path "./.git/*" -not -path "./node_modules/*" -print0 | xargs -0 shfmt -d -i 2 -ci
+  rules:
+    # Auto-run si fichiers .sh modifies (bloquant)
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/*.sh"
+      when: always
+    - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
+      changes:
+        - "**/*.sh"
+      when: always
+    # Manuel sinon sur MR (non-bloquant)
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: true
+    - when: never
+
+# ---------------------------------------------------------------------
+# Security Scanning (GitLab templates)
+# ---------------------------------------------------------------------
+secret_detection:
+  tags:
+    - docker
+  timeout: 15 minutes
+
+sast:
+  tags:
+    - docker
+  timeout: 15 minutes
+
+# ---------------------------------------------------------------------
+# Dependency Scanning (GitLab native template)
+# ---------------------------------------------------------------------
+# Scanne les dépendances npm/yarn pour détecter les vulnérabilités connues
+# Analyse yarn.lock pour identifier les packages vulnérables
+gemnasium-dependency_scanning:
+  tags:
+    - docker
+  timeout: 30 minutes
+  variables:
+    DS_INCLUDE_DEV_DEPENDENCIES: "true"
+    DS_MAX_DEPTH: "10"
+    DS_REMEDIATE: "false"
+  rules:
+    - if: $DEPENDENCY_SCANNING_DISABLED == "true"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      exists:
+        - "**/yarn.lock"
+    - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
+      exists:
+        - "**/yarn.lock"
+    # Exécuter aussi sur les tags dev/rc pour scanner avant déploiement
+    - if: $CI_COMMIT_TAG =~ /^(\d+\.\d+\.\d+)-(dev|rc)\.\d+$/i
+      exists:
+        - "**/yarn.lock"
+
+# =================================================================
+# Quality Stage (SonarQube)
+# =================================================================
+quality:
+  stage: quality
+  image: ${SONAR_IMAGE}
+  tags:
+    - docker
+  timeout: 15 minutes
+  needs:
+    - job: test
+      optional: false
+      artifacts: true
+    - job: lint
+      optional: true
+      artifacts: false
+    - job: type-check
+      optional: true
+      artifacts: false
+    # Security gates (bloquants)
+    - job: deps-audit
+      optional: false
+      artifacts: false
+    - job: secret_detection
+      optional: false
+      artifacts: false
+    - job: gemnasium-dependency_scanning
+      optional: false
+      artifacts: false
+  extends: .rules-quality
+  # TODO: Retirer allow_failure une fois les code smells corrigés et les tests ajoutés
+  allow_failure: true
+  script:
+    - sonar-scanner -Dsonar.qualitygate.wait=${SONAR_QUALITYGATE_WAIT}
+
+# =================================================================
+# Build Docker Image Stage
+# =================================================================
+build-image:
+  stage: build-image
+  extends:
+    - .docker-login
+    - .rules-build
+  timeout: 30 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+  needs:
+    # quality est optional car non exécuté sur les tags (voir .rules-quality)
+    - job: quality
+      optional: true
+      artifacts: false
+    # Security gates - bloquants sur les tags dev/rc
+    - job: gemnasium-dependency_scanning
+      optional: true
+      artifacts: false
+  script:
+    - echo "=== Build Info ==="
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "REF=${CI_COMMIT_REF_NAME}"
+    - echo "VERSION=${PACKAGE_VERSION}"
+    - echo "IMAGE=${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+    - echo "==================="
+    - !reference [.docker-build, script]
+    - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_SHA}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+    - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+    - echo "Pushed ${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+
+# CONSERVER CE JOB COMMENTÉ TANT QUE LE RUNNER "docker" N'EST PAS CORRECTEMENT CONFIGURÉ (TÂCHE EN COURS CÔTÉ SIDP/EOLAS)
+#build-image:
+#  stage: build-image
+#  image: ${DOCKER_CLI_IMAGE}
+#  tags:
+#    - docker
+#  extends:
+#    - .docker-login
+#    - .rules-build
+#  timeout: 30 minutes
+#  retry:
+#    max: 2
+#    when:
+#      - runner_system_failure
+#      - stuck_or_timeout_failure
+#  needs:
+#    # quality est optional car non exécuté sur les tags (voir .rules-quality)
+#    - job: quality
+#      optional: true
+#      artifacts: false
+#    # Security gates - bloquants sur les tags dev/rc
+#    - job: gemnasium-dependency_scanning
+#      optional: true
+#      artifacts: false
+#  script:
+#    - !reference [.docker-build, script]
+#    - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_SHA}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+#    - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+#    - echo "Pushed ${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+
+# ---------------------------------------------------------------------
+# Build Docker Image for Merge Requests
+# ---------------------------------------------------------------------
+build-image-mr:
+  stage: build-image
+  extends:
+    - .docker-login
+    - .rules-build-mr
+  timeout: 30 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+  needs:
+    - job: quality
+      optional: false
+      artifacts: false
+  variables:
+    IMAGE_TAG: "mr-${CI_MERGE_REQUEST_IID}"
+  script:
+    - echo "=== Build Info ==="
+    - echo "IMAGE_TAG=${IMAGE_TAG}"
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "MR=!${CI_MERGE_REQUEST_IID}"
+    - echo "SOURCE_BRANCH=${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
+    - echo "TARGET_BRANCH=${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}"
+    - echo "IMAGE=${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+    - echo "==================="
+    - !reference [.docker-build, script]
+    - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_SHA}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+    - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+    - echo "Pushed ${CONTAINER_IMAGE}:${IMAGE_TAG}"
+
+# CONSERVER CE JOB COMMENTÉ TANT QUE LE RUNNER "docker" N'EST PAS CORRECTEMENT CONFIGURÉ (TÂCHE EN COURS CÔTÉ SIDP/EOLAS)
+#build-image-mr:
+#  stage: build-image
+#  image: ${DOCKER_CLI_IMAGE}
+#  tags:
+#    - docker
+#  extends:
+#    - .docker-login
+#    - .rules-build-mr
+#  timeout: 30 minutes
+#  retry:
+#    max: 2
+#    when:
+#      - runner_system_failure
+#      - stuck_or_timeout_failure
+#  needs:
+#    - job: quality
+#      optional: false
+#      artifacts: false
+#  variables:
+#    IMAGE_TAG: "mr-${CI_MERGE_REQUEST_IID}"
+#  script:
+#    - !reference [.docker-build, script]
+#    - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_SHA}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+#    - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+#    - echo "Pushed ${CONTAINER_IMAGE}:${IMAGE_TAG}"
+
+# ---------------------------------------------------------------------
+# Container Scanning (GitLab native template)
+# ---------------------------------------------------------------------
+# Le scan de vulnérabilités est exécuté automatiquement après le build
+# et doit réussir avant tout déploiement (sécurité bloquante)
+container_scanning:
+  stage: build-image
+  tags:
+    - docker
+  variables:
+    CS_REGISTRY_USER: "$NEXUS_SA"
+    CS_REGISTRY_PASSWORD: "$NEXUS_SA_PASSWORD"
+    # Ne reporter que les vulnérabilités HIGH et CRITICAL (réduit le bruit)
+    CS_SEVERITY_THRESHOLD: "HIGH"
+  needs:
+    - job: build-image
+      optional: true
+      artifacts: false
+    - job: build-image-mr
+      optional: true
+      artifacts: false
+  rules:
+    # Sur les MRs, scanner l'image mr-X (automatique, bloquant)
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TITLE !~ /draft/i
+      variables:
+        CS_IMAGE: "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:mr-${CI_MERGE_REQUEST_IID}"
+    # Sur les tags dev/rc, scanner l'image taguée
+    - if: $CI_COMMIT_TAG =~ /^(\d+\.\d+\.\d+)-(dev|rc)\.\d+$/i
+      variables:
+        CS_IMAGE: "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_TAG}"
+    # Sur develop, scanner l'image 'latest'
+    - if: $CI_COMMIT_BRANCH == 'develop'
+      variables:
+        CS_IMAGE: "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:latest"
+
+# =================================================================
+# Deploy Stage
+# =================================================================
+deploy-dev:
+  stage: deploy
+  image: ${CURL_IMAGE}
+  tags:
+    - docker
+  extends:
+    - .curl-ssl-setup
+    - .rules-deploy-dev
+  timeout: 10 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - api_failure
+  needs:
+    - job: container_scanning
+      artifacts: false
+  variables:
+    JSON_CONTENT_TYPE: "Content-Type: application/json"
+    IMAGE_TAG: "latest"
+  script:
+    - echo "=== Deploy Info ==="
+    - echo "IMAGE_TAG=${IMAGE_TAG}"
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "PIPELINE=${CI_PIPELINE_ID}"
+    - echo "BRANCH=${CI_COMMIT_BRANCH}"
+    - echo "===================="
+    - echo "Deploying ${IMAGE_TAG} image to DEV"
+    - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-dev/"'
+    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_DEV_TOKEN}"'
+
+deploy-dev-mr:
+  stage: deploy
+  image: ${CURL_IMAGE}
+  tags:
+    - docker
+  extends:
+    - .curl-ssl-setup
+    - .rules-deploy-dev-mr
+  timeout: 10 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - api_failure
+  needs:
+    - job: container_scanning
+      artifacts: false
+  variables:
+    JSON_CONTENT_TYPE: "Content-Type: application/json"
+    IMAGE_TAG: "mr-${CI_MERGE_REQUEST_IID}"
+  script:
+    - echo "=== Deploy Info ==="
+    - echo "IMAGE_TAG=${IMAGE_TAG}"
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "PIPELINE=${CI_PIPELINE_ID}"
+    - echo "MR=!${CI_MERGE_REQUEST_IID}"
+    - echo "SOURCE_BRANCH=${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
+    - echo "===================="
+    - echo "Deploying MR image ${IMAGE_TAG} to DEV"
+    - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-dev/"'
+    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_DEV_TOKEN}"'
+
+deploy-recette:
+  stage: deploy
+  image: ${CURL_IMAGE}
+  tags:
+    - docker
+  extends:
+    - .curl-ssl-setup
+    - .rules-deploy-recette
+  timeout: 10 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - api_failure
+  needs:
+    - job: container_scanning
+      artifacts: false
+  variables:
+    JSON_CONTENT_TYPE: "Content-Type: application/json"
+  script:
+    - echo "=== Deploy Info ==="
+    - echo "TAG=${CI_COMMIT_TAG}"
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "PIPELINE=${CI_PIPELINE_ID}"
+    - echo "===================="
+    - echo "Deploying ${CI_COMMIT_TAG} to RECETTE"
+    - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-recette/"'
+    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${CI_COMMIT_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_RECETTE_TOKEN}"'
+
+# =================================================================
+# Release Stage (Production - retag RC image)
+# =================================================================
+release:
+  stage: release
+  extends:
+    - .rules-release
+    - .docker-login
+  timeout: 15 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+  variables:
+    GL_PRIVATE_TOKEN: "PRIVATE-TOKEN: ${API_ACCESS_TOKEN}"
+  before_script:
+    # Validate required variables
+    - |
+      if [ -z "$API_ACCESS_TOKEN" ]; then
+        echo "Error: API_ACCESS_TOKEN is not set"
+        exit 1
+      fi
+    - apk add --no-cache jq
+    # Réutilise le login de .docker-login (inclut aussi PACKAGE_VERSION)
+    - !reference [.docker-login, before_script]
+  script:
+    # Find the RC tag to promote (same commit)
+    - chmod +x ./.infra/.gitlab/scripts/check-tag.sh
+    - PROMOTABLE=$(./.infra/.gitlab/scripts/check-tag.sh -c "${CI_COMMIT_SHA}" -a "${GL_PRIVATE_TOKEN}" -u "${CI_API_V4_URL}/projects/" -i "${CI_PROJECT_ID}" -t "${CI_COMMIT_TAG}")
+    - echo "Promoting ${PROMOTABLE} to ${CI_COMMIT_TAG}"
+    # Pull RC image and retag as production
+    - docker pull "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PROMOTABLE}"
+    - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PROMOTABLE}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_TAG}"
+    - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_TAG}"
+    - echo "Released ${CONTAINER_IMAGE}:${CI_COMMIT_TAG}"

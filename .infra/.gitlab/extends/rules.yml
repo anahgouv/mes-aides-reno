@@ -1,0 +1,62 @@
+# =================================================================
+# GitLab CI/CD Rules Templates - Mes Aides Rénov
+# =================================================================
+#
+# Tag Format Guide:
+# -----------------
+# - Development: 1.0.0-dev.1   -> build-image, pas de deploy
+# - RC (Staging): 1.0.0-rc.1   -> build-image, deploy-recette (manuel)
+# - Production: 1.0.0          -> release (retag RC), pas de rebuild
+#
+# =================================================================
+
+# Rules for quality/test jobs (MR and develop only, not tags)
+.rules-quality:
+  interruptible: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TITLE !~ /draft/i
+      when: on_success
+    - if: $CI_COMMIT_BRANCH == 'develop'
+      when: on_success
+
+# Rules for building Docker images
+.rules-build:
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'main'
+      when: manual
+    - if: $CI_COMMIT_BRANCH == 'develop'
+      when: always
+    - if: $CI_COMMIT_TAG =~ /^(\d+\.\d+\.\d+)-(dev|rc)\.\d+$/i
+      when: always
+
+# Rules for deploying to DEV environment
+.rules-deploy-dev:
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'develop'
+      when: on_success
+
+# Rules for building MR image (manual, blocking if fails)
+.rules-build-mr:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TITLE !~ /draft/i
+      when: manual
+      allow_failure: false
+
+# Rules for deploying MR to DEV environment (manual, non-blocking)
+.rules-deploy-dev-mr:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TITLE !~ /draft/i
+      when: manual
+      allow_failure: true
+
+# Rules for deploying to RECETTE environment
+.rules-deploy-recette:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^(\d+\.\d+\.\d+)-rc\.\d+$/i
+      when: manual
+
+# Rules for releasing to production (retag RC image as prod)
+.rules-release:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+      when: always

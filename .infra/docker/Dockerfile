@@ -49,8 +49,7 @@ COPY utils ./utils
 COPY data ./data
 COPY fonts ./fonts
 COPY articles ./articles
-COPY mdx-components.tsx mdxOptions.mjs ./
-COPY next.config.mjs tsconfig.json package.json ./
+COPY mdx-components.tsx mdxOptions.mjs blogSitemap.ts next.config.mjs tsconfig.json package.json middleware.ts postcss.config.js ./
 
 # Build-time environment variables
 # NEXT_PUBLIC_* variables are inlined at build time and cannot be changed at runtime
@@ -59,6 +58,7 @@ ARG NEXT_PUBLIC_MATOMO_URL
 ARG NEXT_PUBLIC_MATOMO_SITE_ID
 ARG COMMIT_ID
 
+ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_COMMIT_ID=${COMMIT_ID}
 

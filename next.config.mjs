@@ -2,6 +2,13 @@ import createMDX from '@next/mdx'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  generateBuildId: async () => {
+    return process.env.COMMIT_ID || process.env.NEXT_PUBLIC_COMMIT_ID || 'development'
+  },
+  /* not sure if needed
+		experimental: {
+		serverComponentsExternalPackages: ['publicodes'],
+		*/
   compiler: {
     styledComponents: true,
   },
