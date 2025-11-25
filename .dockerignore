@@ -1,0 +1,77 @@
+# =================================================================
+# Docker Build Context Exclusions - Mes Aides Rénov
+# =================================================================
+
+# Dependencies (rebuilt in container)
+node_modules/
+.yarn/
+.pnp.*
+
+# Build outputs (rebuilt in container)
+.next/
+out/
+build/
+dist/
+
+# Git
+.git/
+.gitignore
+
+# IDE and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# CI/CD configuration (not needed in image)
+.gitlab-ci.yml
+.infra/.gitlab/
+
+# Docker files (prevent recursive copy)
+Dockerfile
+*.Dockerfile
+docker-compose*.yaml
+compose*.yaml
+
+# Documentation
+README.md
+CHANGELOG.md
+LICENSE
+docs/
+
+# Tests
+__tests__/
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+coverage/
+jest.config.*
+cypress/
+
+# Logs and temp files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+tmp/
+temp/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# TypeScript build info (rebuilt)
+*.tsbuildinfo
+
+# Storybook
+.storybook/
+storybook-static/

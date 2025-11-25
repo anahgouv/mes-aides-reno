@@ -3,7 +3,7 @@
   "version": "2.3.1",
   "scripts": {
     "build": "next build",
-    "predev": "npx react-dsfr update-icons",
+    "predev": "npx react-dsfr update-icons && docker compose up -d",
     "dev": "next dev -p 8080",
     "prettier": "prettier --write --ignore-unknown .",
     "prebuild": "node lib/downloadData.mjs && node --experimental-strip-types lib/joinLatitudes.mjs && node lib/build-copro-tiles.mjs && npx react-dsfr update-icons",

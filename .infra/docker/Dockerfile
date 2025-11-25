@@ -1,0 +1,102 @@
+# syntax=docker.io/docker/dockerfile:1
+# =================================================================
+# Next.js Standalone Docker Image - Production Ready
+# Mes Aides Rénov - France Rénov
+# =================================================================
+
+# =================================================================
+# Stage 1: Base image
+# =================================================================
+FROM node:22-alpine3.22 AS base
+
+# Install system dependencies:
+# - libc6-compat: Alpine Linux compatibility (required for some native modules)
+# - curl: Required for healthcheck in production stage
+RUN apk add --no-cache \
+    libc6-compat \
+    curl
+
+# =================================================================
+# Stage 2: Dependencies
+# =================================================================
+FROM base AS deps
+
+WORKDIR /app
+
+# Copy package manager files (context is project root)
+COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
+
+# Install dependencies
+RUN yarn --frozen-lockfile
+
+# =================================================================
+# Stage 3: Builder
+# =================================================================
+FROM base AS builder
+
+WORKDIR /app
+
+# Copy dependencies from deps stage
+COPY --from=deps /app/node_modules ./node_modules
+
+# Copy all application source files
+COPY app ./app
+COPY src ./src
+COPY public ./public
+COPY components ./components
+COPY lib ./lib
+COPY utils ./utils
+COPY data ./data
+COPY fonts ./fonts
+COPY articles ./articles
+COPY mdx-components.tsx mdxOptions.mjs ./
+COPY next.config.mjs tsconfig.json package.json ./
+
+# Build-time environment variables
+# NEXT_PUBLIC_* variables are inlined at build time and cannot be changed at runtime
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_MATOMO_URL
+ARG NEXT_PUBLIC_MATOMO_SITE_ID
+ARG COMMIT_ID
+
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_PUBLIC_COMMIT_ID=${COMMIT_ID}
+
+# Build the application
+RUN yarn build
+
+# =================================================================
+# Stage 4: Runner (Production)
+# =================================================================
+FROM base AS runner
+
+WORKDIR /app
+
+# Set production environment
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Create non-root user for security
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
+
+# Copy standalone build output
+# Note: public and static are already included via postbuild script in package.json
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+
+# Switch to non-root user
+USER nextjs
+
+# Server configuration
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:3000/api/health || exit 1
+
+# Note: Don't expose ports here, Compose will handle that for us
+
+CMD ["node", "server.js"]

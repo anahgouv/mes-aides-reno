@@ -1,0 +1,56 @@
+# =================================================================
+# Docker Compose - Local Development Services
+# Mes Aides Rénov - France Rénov
+# =================================================================
+#
+# Usage:
+#   - App development:    yarn dev
+#
+# =================================================================
+name: mair
+
+services:
+  matomo-db:
+    image: mariadb:lts
+    command: --max-allowed-packet=64MB
+    restart: unless-stopped
+    volumes:
+      - matomo-db:/var/lib/mysql:Z
+    environment:
+      - MARIADB_AUTO_UPGRADE=1
+      - MARIADB_DATABASE=matomo
+      - MARIADB_DISABLE_UPGRADE_BACKUP=1
+      - MARIADB_INITDB_SKIP_TZINFO=1
+      - MARIADB_PASSWORD=${MATOMO_DB_PASSWORD:-password}
+      - MARIADB_ROOT_PASSWORD=${MATOMO_DB_ROOT_PASSWORD:-root_password}
+      - MARIADB_USER=matomo
+    networks:
+      - db_network
+
+  matomo-app:
+    image: matomo:5.0
+    restart: unless-stopped
+    volumes:
+      - matomo-app:/var/www/html:z
+    depends_on:
+      - matomo-db
+    environment:
+      - MATOMO_DATABASE_ADAPTER=mysql
+      - MATOMO_DATABASE_DBNAME=matomo
+      - MATOMO_DATABASE_HOST=matomo-db
+      - MATOMO_DATABASE_PASSWORD=${MATOMO_DB_PASSWORD:-password}
+      - MATOMO_DATABASE_TABLES_PREFIX=matomo_
+      - MATOMO_DATABASE_USERNAME=matomo
+    ports:
+      - "8080:80"
+    networks:
+      - public_network
+      - db_network
+
+networks:
+  public_network:
+  db_network:
+
+volumes:
+  matomo-db:
+  matomo-app:
