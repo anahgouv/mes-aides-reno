@@ -57,15 +57,7 @@ const nextConfig = {
   async redirects() {
     return [{ source: '/guide', destination: '/guide.html', permanent: false }]
   },
-
   output: 'standalone',
-  outputFileTracingIncludes: {
-    '/*': [
-      './data/copro.min.ndjson',
-      './data/copro_tiles/**',
-      './data/copro_tiles/meta.json',
-    ],
-  },
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'commons.wikimedia.org' }],
   },
