@@ -34,4 +34,4 @@ Pour publier la nouvelle version après ces deux étapes, il suffit de faire `np
 
 ## L'API
 
-Nous proposons une version beta d'une [API de calcul hébergée chez nous](https://mesaidesreno.beta.gouv.fr/api-doc) et déployable facilement chez vous, pour en maitriser les versions.
+Nous proposons une version beta d'une [API de calcul hébergée chez nous](https://mesaides.france-renov.gouv.fr/api-doc) et déployable facilement chez vous, pour en maitriser les versions.

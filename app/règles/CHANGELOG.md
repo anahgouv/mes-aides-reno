@@ -58,7 +58,7 @@ Nous avons acté la sortie de beta après plusieurs mois d'utilisation.
 
 #### Nouveau design pour le module Parcours Accompagné, pour une rénovation d'ampleur
 
-Le module ampleur passe en version 3. Ses évolutions sont décrites en bas de la [page dédiée](https://mesaidesreno.beta.gouv.fr/module).
+Le module ampleur passe en version 3. Ses évolutions sont décrites en bas de la [page dédiée](https://mesaides.france-renov.gouv.fr/module).
 
 Une nouvelle variable est introduite dans le module pour passer de l'année de construction du logement à l'une des quelques périodes de construction utilisées par les aides à la rénovation.
 
@@ -66,7 +66,7 @@ Elle n'est pour l'instant pas utilisée pour pouvoir injecter dans le modèle l'
 
 #### Nouvelle API et documentation plus complète
 
-Sur la page [api-doc](https://mesaidesreno.beta.gouv.fr/api-doc), on expose une nouvelle route "Éligibilité" qui permet de calculer toutes les aides d'ampleur. D'autres aides sont ensuites ajoutées individuellement.
+Sur la page [api-doc](https://mesaides.france-renov.gouv.fr/api-doc), on expose une nouvelle route "Éligibilité" qui permet de calculer toutes les aides d'ampleur. D'autres aides sont ensuites ajoutées individuellement.
 
 La liste des paramètres fait également son apparition. Ce sont les questions à poser à vos utilisateurs.
 
@@ -96,7 +96,7 @@ Cette version beta2 nous sert à publier le modèle sur NPM, modèle que l'on a 
 
 Attention, le fichier publicodes exposé par le module NPM se nomme maintenant `mesaidesreno.model.json`, à la racine du projet. Cela permet à l'[outil d'import officiel](https://github.com/publicodes/tools) de publicodes de le reconnaitre.
 
-Il est dispo aussi directement sur le Web via https://mesaidesreno.beta.gouv.fr/modèle.json.
+Il est dispo aussi directement sur le Web via https://mesaides.france-renov.gouv.fr/modèle.json.
 
 ### v1.0.0-beta1
 
@@ -123,7 +123,7 @@ Dernier point : un [paquet NPM](https://www.npmjs.com/package/mesaidesreno) fait
 
 Dans le parcours par gestes, les CEE font leur apparition, aussi bien les primes coup de pouce qu'une partie (réservée aux particuliers) des aides CEE normales.
 
-Un nouveau parcours pour les copropriétés a également [fait sont apparition](https://mesaidesreno.beta.gouv.fr/copropriete).
+Un nouveau parcours pour les copropriétés a également [fait sont apparition](https://mesaides.france-renov.gouv.fr/copropriete).
 
 Ces deux grosses nouveautés sont donc naturellement disponible dans le modèle de calcul global Mes Aides Réno.
 

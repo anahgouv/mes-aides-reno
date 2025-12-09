@@ -1,15 +1,15 @@
-let { GITHUB_TOKEN, GITHUB_API_BASE } = process.env;
+let { MAIR_GITHUB_TOKEN, MAIR_GITHUB_API_BASE } = process.env
 
 export async function GET(request: Request) {
   const { repo, title, body, labels } = Object.fromEntries(
     request.nextUrl.searchParams.entries()
   );
 
-  const url = `${GITHUB_API_BASE}/${repo}/issues`;
+  const url = `${MAIR_GITHUB_API_BASE}/${repo}/issues`
   const options = {
     method: 'POST',
     headers: {
-      Authorization: `token ${GITHUB_TOKEN}`,
+      Authorization: `token ${MAIR_GITHUB_TOKEN}`,
       'Content-Type': 'application/json',
       Accept: 'application/vnd.github.v3+json',
     },

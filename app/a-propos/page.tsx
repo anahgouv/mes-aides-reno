@@ -17,7 +17,7 @@ Mes Aides Réno a été conçu pour être facilement réutilisable et intégrabl
 Le code du site <a href="https://github.com/betagouv/reno" >est intégralement ouvert</a>, et basé sur des bibliothèques elles-même ouvertes.
 
 Le code métier est basé sur le langage <a href="https://publi.codes">Publicodes</a> pour maximiser son ouverture et sa lisibilité.
-<a href="https://mesaides.france-renov.gouv.fr/api-doc">Une API</a> est disponible pour comprendre notre modèle métier et réutiliser les données.
+<a href="${process.env.NEXT_PUBLIC_APP_BASE_URL}/api-doc">Une API</a> est disponible pour comprendre notre modèle métier et réutiliser les données.
 
 ## Mentions légales
 

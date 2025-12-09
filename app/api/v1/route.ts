@@ -14,9 +14,9 @@ async function apiResponse(method: string, request: Request) {
   const params = Object.fromEntries(request.nextUrl.searchParams.entries())
   const isTest = request.headers.get('referer')?.includes('api-doc')
   const token = params['token']
-  const tokenList = process.env.API_TOKEN_LIST
-    ? JSON.parse(process.env.API_TOKEN_LIST)
-    : null
+  // const tokenList = process.env.API_TOKEN_LIST
+  //   ? JSON.parse(process.env.API_TOKEN_LIST)
+  //   : null
 
   try {
     logRequest(token, params['fields'], isTest)
@@ -33,7 +33,7 @@ async function apiResponse(method: string, request: Request) {
 
     if (!params['fields']) {
       throw new Error(
-        "Le paramètre fields dans l'url n'est pas précisé. Il permet d'évaluer une variable à partir d'une situation donnée. Vous pouvez trouver des exemples d'utilisation dans la documentation: https://mesaidesreno.beta.gouv.fr/api-doc",
+        "Le paramètre fields dans l'url n'est pas précisé. Il permet d'évaluer une variable à partir d'une situation donnée. Vous pouvez trouver des exemples d'utilisation dans la documentation: /api-doc",
       )
     }
 

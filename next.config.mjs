@@ -3,7 +3,7 @@ import createMDX from '@next/mdx'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   generateBuildId: async () => {
-    return process.env.COMMIT_ID || process.env.NEXT_PUBLIC_COMMIT_ID || 'development'
+    return process.env.NEXT_PUBLIC_COMMIT_ID
   },
   /* not sure if needed
 		experimental: {
@@ -41,6 +41,18 @@ const nextConfig = {
 
   async headers() {
     return [
+      // Security headers (RGS compliance)
+      // {
+      //   source: '/:path*',
+      //   headers: [
+      //     { key: 'X-Frame-Options', value: 'DENY' },
+      //     { key: 'X-Content-Type-Options', value: 'nosniff' },
+      //     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      //     { key: 'X-XSS-Protection', value: '1; mode=block' },
+      //     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      //   ],
+      // },
+      // CORS headers for API routes
       {
         source: '/api/:path*',
         headers: [

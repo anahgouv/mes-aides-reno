@@ -25,14 +25,11 @@ dist/
 *~
 
 # Environment and secrets
-.env
 .env.*
-!.env.example
-!.env.sample
+!.env.*.sample
 
 # CI/CD configuration (not needed in image)
-.gitlab-ci.yml
-.infra/.gitlab/
+.infra/
 
 # Docker files (prevent recursive copy)
 Dockerfile

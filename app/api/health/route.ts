@@ -12,7 +12,7 @@ export async function GET() {
   const health = {
     status: isMaintenanceMode ? 'maintenance' : 'healthy',
     timestamp: new Date().toISOString(),
-    version: process.env.NEXT_PUBLIC_COMMIT_ID || 'unknown',
+    version: process.env.NEXT_PUBLIC_COMMIT_ID,
     uptime: process.uptime(),
   }
 

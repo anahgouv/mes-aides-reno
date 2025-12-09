@@ -40,6 +40,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 
 # Copy all application source files
+COPY .env ./
 COPY app ./app
 COPY src ./src
 COPY public ./public
@@ -53,14 +54,21 @@ COPY mdx-components.tsx mdxOptions.mjs blogSitemap.ts next.config.mjs tsconfig.j
 
 # Build-time environment variables
 # NEXT_PUBLIC_* variables are inlined at build time and cannot be changed at runtime
-ARG NEXT_PUBLIC_API_URL
+# Only variables that differ between environments need to be passed as build args
+# Base values are loaded from .env copied above
+ARG NEXT_PUBLIC_COMMIT_ID
 ARG NEXT_PUBLIC_MATOMO_URL
 ARG NEXT_PUBLIC_MATOMO_SITE_ID
-ARG COMMIT_ID
+ARG NEXT_PUBLIC_MARDATA_URL
+ARG NEXT_PUBLIC_APP_BASE_URL
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NEXT_PUBLIC_COMMIT_ID=${COMMIT_ID}
+ENV NEXT_PUBLIC_COMMIT_ID=${NEXT_PUBLIC_COMMIT_ID}
+ENV NEXT_PUBLIC_MATOMO_URL=${NEXT_PUBLIC_MATOMO_URL}
+ENV NEXT_PUBLIC_MATOMO_SITE_ID=${NEXT_PUBLIC_MATOMO_SITE_ID}
+ENV NEXT_PUBLIC_MARDATA_URL=${NEXT_PUBLIC_MARDATA_URL}
+ENV NEXT_PUBLIC_APP_BASE_URL=${NEXT_PUBLIC_APP_BASE_URL}
 
 # Build the application
 RUN yarn build
