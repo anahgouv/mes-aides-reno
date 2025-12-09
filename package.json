@@ -4,7 +4,7 @@
   "scripts": {
     "build": "next build",
     "predev": "npx react-dsfr update-icons && docker compose up -d",
-    "dev": "next dev -p 8080",
+    "dev": "next dev",
     "prettier": "prettier --write --ignore-unknown .",
     "prebuild": "node lib/downloadData.mjs && npx react-dsfr update-icons",
     "prettier:check": "prettier --check --ignore-unknown .",
