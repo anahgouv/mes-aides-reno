@@ -19,12 +19,13 @@ export async function generateMetadata(
   return {
     title: 'Mes aides réno 2025',
     description: description,
-    metadataBase: new URL('https://mesaidesreno.beta.gouv.fr'),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_BASE_URL),
     openGraph: {
       images: ['/jaquette.png'],
     },
   }
 }
+
 
 const marianneFont = localFont({
   src: [

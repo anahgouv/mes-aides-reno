@@ -1,5 +1,7 @@
 import { MetadataRoute } from 'next'
 
+const baseUrl = process.env.NEXT_PUBLIC_APP_BASE_URL;
+
 const robots: MetadataRoute.Robots = () => {
   return {
     rules: {
@@ -7,7 +9,7 @@ const robots: MetadataRoute.Robots = () => {
       allow: '/',
       disallow: '/documentation/',
     },
-    sitemap: 'https://mesaidesreno.beta.gouv.fr/sitemap.xml',
+    sitemap: `${baseUrl}/sitemap.xml`,
   }
 }
 

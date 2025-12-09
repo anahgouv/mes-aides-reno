@@ -1,8 +1,17 @@
-export const isValidDpeNumber = (dpeNumber) => {
+export const isValidDpeNumber = (dpeNumber: string) => {
   const regex = /^[a-zA-Z0-9]{13}$/
   return regex.test(dpeNumber)
 }
+
 export async function GET(request: Request) {
+  const baseUrl = process.env.NEXT_PUBLIC_DPE_BASE_URL
+  if (!baseUrl) {
+    return new Response(
+      JSON.stringify({ error: 'Variable d\'environnement API manquante' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } },
+    )
+  }
+
   const { searchParams } = new URL(request.url)
   const dpeNumber = searchParams.get('dpeNumber')
   if (!dpeNumber) {
@@ -22,7 +31,7 @@ export async function GET(request: Request) {
     )
   }
 
-  const url = `https://observatoire-dpe-audit.ademe.fr/pub/dpe/${dpeNumber}/xml`
+  const url = `${baseUrl}/pub/dpe/${dpeNumber}/xml`
 
   const response = await fetch(url, {
     headers: {
@@ -30,6 +39,7 @@ export async function GET(request: Request) {
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36',
     },
   })
+
   if (!response.ok) {
     return new Response(
       JSON.stringify({

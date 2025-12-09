@@ -13,9 +13,9 @@ interface TaxeFonciereCommune {
 
 const CSV_FILE = './data/exoneration_taxe_fonciere_population.csv';
 
-const GEO_API_BASE_URL = Deno.env.get("GEO_API_BASE_URL");
-if (!GEO_API_BASE_URL) {
-  throw new Error("La variable d'environnement GEO_API_BASE_URL n'est pas définie !");
+const NEXT_PUBLIC_GEO_API_BASE_URL = Deno.env.get("NEXT_PUBLIC_GEO_API_BASE_URL");
+if (!NEXT_PUBLIC_GEO_API_BASE_URL) {
+  throw new Error("La variable d'environnement NEXT_PUBLIC_GEO_API_BASE_URL n'est pas définie !");
 }
 
 await updateCsvPopulation();
@@ -57,7 +57,7 @@ function processLine(
 
 async function fetchAllPopulations(): Promise<Record<string, number>> {
   try {
-    const res = await fetch(`${GEO_API_BASE_URL}/communes?fields=population`);
+    const res = await fetch(`${NEXT_PUBLIC_GEO_API_BASE_URL}/communes?fields=population`);
     if (!res.ok) throw new Error(`Failed to fetch communes`);
     const communes: { code: string; population: number }[] = await res.json();
 

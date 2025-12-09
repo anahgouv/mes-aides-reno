@@ -18,6 +18,7 @@ export default function Share({
   const [withAnswers, setWithAnswers] = useState(true)
   const [copied, setCopied] = useState(false)
   const searchParamsString = searchParams.toString()
+  const baseUrl = process.env.NEXT_PUBLIC_APP_BASE_URL;
 
   useEffect(() => {
     setCopied(false)
@@ -28,11 +29,7 @@ export default function Share({
       await navigator.share({
         title: 'Simulation MesAidesRéno',
         text: "Simulation d'aide à la rénovation énergétique",
-        url:
-          'https://mesaidesreno.beta.gouv.fr' +
-          pathname +
-          '?' +
-          searchParamsString,
+        url: baseUrl + pathname + '?' + searchParamsString,
       })
       setCopied(true)
     } catch (error) {
@@ -43,7 +40,7 @@ export default function Share({
   const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(
-        'https://mesaidesreno.beta.gouv.fr' +
+        baseUrl +
           (withAnswers ? pathname : '') +
           (searchParamsString && withAnswers ? '?' + searchParamsString : ''),
       )

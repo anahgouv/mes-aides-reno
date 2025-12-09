@@ -213,16 +213,22 @@ export async function handleCommuneData(rawSituation, type) {
   }
 }
 
-async function logRequest(token, fields, isTest) {
+async function logRequest(token: string, fields: string, isTest: boolean) {
+  const baseUrl = process.env.NEXT_PUBLIC_MATOMO_URL
+  const idSite = process.env.NEXT_PUBLIC_MATOMO_SITE_ID
+
+  if (!baseUrl || !idSite) {
+    throw new Error('Variables d’environnement manquantes')
+  }
+
   const matomoParams = new URLSearchParams({
-    idsite: 101,
+    idsite: idSite,
     rec: '1',
     e_c: 'API' + (isTest ? ' test' : ''),
     e_a: fields,
     e_n: token,
   })
 
-  await fetch(
-    `https://stats.beta.gouv.fr/matomo.php?${matomoParams.toString()}`,
-  )
+  await fetch(`${baseUrl}?${matomoParams.toString()}`)
 }
+

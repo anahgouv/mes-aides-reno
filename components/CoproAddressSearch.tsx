@@ -82,8 +82,9 @@ export default function AddressSearch({ setChoice, situation, type }) {
     if (!validInput) return
 
     const asyncFetch = async () => {
+      const apiAdresse = process.env.NEXT_PUBLIC_API_ADRESSE;
       const request = await fetch(
-        `https://api-adresse.data.gouv.fr/search/?q=${input}&limit=3`,
+        `${apiAdresse}/search/?q=${input}&limit=3`
       )
       const { features } = await request.json()
 

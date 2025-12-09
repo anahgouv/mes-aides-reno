@@ -1,8 +1,9 @@
 const apiConfig = {
-  token: process.env.MATOMO_API_TOKEN,
+  token: process.env.MAIR_MATOMO_API_TOKEN,
   funnelSimulateur: 192,
-  baseUrl: 'https://stats.beta.gouv.fr/?module=API&idSite=101&format=JSON',
+  baseUrl: `${process.env.NEXT_PUBLIC_MATOMO_URL}?module=API&idSite=${process.env.NEXT_PUBLIC_MATOMO_SITE_ID}&format=JSON`,
 }
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const type = searchParams.get('type')

@@ -613,13 +613,12 @@ export function BlocEtMaintenant({
   const [copied, setCopied] = useState(false)
   const pathname = usePathname(),
     searchParams = useSearchParams()
+
+  const baseUrl = process.env.NEXT_PUBLIC_APP_BASE_URL;
   const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(
-        'https://mesaidesreno.beta.gouv.fr' +
-          pathname +
-          '?' +
-          searchParams.toString(),
+        `${baseUrl}${pathname}?${searchParams.toString()}`
       )
       setCopied(true)
     } catch (error) {

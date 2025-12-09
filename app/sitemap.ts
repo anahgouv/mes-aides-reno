@@ -4,7 +4,8 @@ import writePublicodesJson from '@/lib/writePublicodesJson'
 
 writePublicodesJson()
 
-export const domain = 'https://mesaidesreno.beta.gouv.fr'
+export const domain = process.env.NEXT_PUBLIC_APP_BASE_URL;
+
 const basePaths = [
   '',
   '/simulation',

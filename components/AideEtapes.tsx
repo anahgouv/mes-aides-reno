@@ -20,6 +20,9 @@ export default function AideEtapes({
   engine,
   answeredQuestions,
 }) {
+
+  const baseUrl = process.env.NEXT_PUBLIC_APP_BASE_URL;
+
   useEffect(() => {
     if (!window.matchMedia('(prefers-color-scheme: dark)').matches)
       document.body.style.backgroundColor = '#F9FAFF'
@@ -46,8 +49,7 @@ export default function AideEtapes({
   const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(
-        'https://mesaidesreno.beta.gouv.fr/simulation?' +
-          rawSearchParams.toString(),
+        `${baseUrl}/simulation?${rawSearchParams.toString()}`
       )
       setCopied(true)
     } catch (error) {

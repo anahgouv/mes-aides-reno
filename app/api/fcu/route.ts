@@ -1,4 +1,12 @@
 export async function GET(request: Request) {
+  const baseUrl = process.env.NEXT_PUBLIC_FC_BASE_URL
+  if (!baseUrl) {
+    return new Response(
+      JSON.stringify({ error: 'Variable d\'environnement API manquante' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } },
+    )
+  }
+
   const { searchParams } = new URL(request.url)
   const lat = searchParams.get('lat')
   const lon = searchParams.get('lon')
@@ -12,7 +20,7 @@ export async function GET(request: Request) {
   }
 
   const response = await fetch(
-    `https://france-chaleur-urbaine.beta.gouv.fr/api/v1/eligibility?lat=${lat}&lon=${lon}`,
+    `${baseUrl}/api/v1/eligibility?lat=${lat}&lon=${lon}`,
   )
   if (!response.ok) {
     return new Response(

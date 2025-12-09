@@ -1,17 +1,18 @@
-export default function () {
-  const branchUrl = process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL,
-    isMaster = branchUrl?.includes('-git-master-'),
-    domain = isMaster ? 'mesaidesreno.beta.gouv.fr' : branchUrl
+const ENV_APP_BASE_URL = process.env.NEXT_PUBLIC_APP_BASE_URL; // URL principale de l’application
+const MARDATA_URL = process.env.NEXT_PUBLIC_MARDATA_URL; // URL de l'API Mardata (côté serveur)
+const ENV_BRANCH_URL = process.env.NEXT_PUBLIC_BRANCH_URL; // URL utilisée lors des déploiements temporaires (branches)
+
+export default function getAppUrl(): string {
+  // Utilise l'URL de la branche si disponible, sinon utilise l'URL principale
   const urlBase =
-    process.env.NEXT_PUBLIC_NODE_ENV === 'development'
-      ? 'http://localhost:8080'
-      : 'https://' + domain
-  return urlBase
+    ENV_BRANCH_URL && ENV_BRANCH_URL !== ENV_APP_BASE_URL
+      ? ENV_BRANCH_URL
+      : ENV_APP_BASE_URL;
+
+
+  return urlBase;
 }
-export function getServerUrl() {
-  const urlBase =
-    process.env.NEXT_PUBLIC_NODE_ENV === 'development'
-      ? 'http://localhost:3000'
-      : `https://mardata.osc-fr1.scalingo.io`
-  return urlBase
+
+export function getServerUrl(): string {
+  return MARDATA_URL;
 }
