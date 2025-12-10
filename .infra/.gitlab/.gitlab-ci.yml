@@ -434,6 +434,9 @@ build-image-mr:
     - job: quality
       optional: false
       artifacts: false
+  environment:
+    name: development
+    action: prepare
   variables:
     IMAGE_TAG: "mr-${CI_MERGE_REQUEST_IID}"
   script:
