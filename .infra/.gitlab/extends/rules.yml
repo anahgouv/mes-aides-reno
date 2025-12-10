@@ -9,8 +9,8 @@
 # MR (non-draft)             -> build-image-mr (manuel), deploy-dev-mr (manuel)
 # Tag 1.0.0-dev.N            -> build-image-dev (auto), pas de deploy
 # Tag 1.0.0-rc.N             -> build-image-rc (auto), deploy-recette (manuel)
-# Tag 1.0.0                  -> build-image-preprod (auto), deploy-preprod (manuel)
-#                            -> build-image-prod (auto), deploy-prod (manuel)
+# Tag 1.0.0                  -> build-image-preprod (auto), build-image-prod (auto)
+#                               (deploy preprod/prod géré par Jenkins)
 #
 # =================================================================
 
@@ -78,15 +78,3 @@
   rules:
     - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
       when: always
-
-# Rules for deploying to PREPROD environment (manual)
-.rules-deploy-preprod:
-  rules:
-    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
-      when: manual
-
-# Rules for deploying to PROD environment (manual)
-.rules-deploy-prod:
-  rules:
-    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
-      when: manual

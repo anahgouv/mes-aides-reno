@@ -69,8 +69,7 @@ stages:
   - quality
   - build-image
   - deploy          # dev, recette
-  - release         # build preprod/prod images
-  - deploy-prod     # preprod, prod
+  - release         # build preprod/prod images (deploy géré par Jenkins)
 
 # =================================================================
 # Build Stage
@@ -769,74 +768,5 @@ build-image-prod:
 # =================================================================
 # Deploy Stage - Preprod/Prod
 # =================================================================
-deploy-preprod:
-  stage: deploy-prod
-  image: ${CURL_IMAGE}
-  tags:
-    - docker
-  extends:
-    - .curl-ssl-setup
-    - .rules-deploy-preprod
-  timeout: 10 minutes
-  retry:
-    max: 2
-    when:
-      - runner_system_failure
-      - api_failure
-  needs:
-    - job: build-image-preprod
-      artifacts: false
-  environment:
-    name: preproduction
-    deployment_tier: staging
-    url: https://mesaides-france-renov-preprod.anah.fr
-  variables:
-    JSON_CONTENT_TYPE: "Content-Type: application/json"
-    IMAGE_TAG: "${CI_COMMIT_TAG}-preprod"
-  script:
-    - echo "=== Deploy Info (PREPROD) ==="
-    - echo "IMAGE_TAG=${IMAGE_TAG}"
-    - echo "TAG=${CI_COMMIT_TAG}"
-    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
-    - echo "PIPELINE=${CI_PIPELINE_ID}"
-    - echo "=============================="
-    - echo "Deploying ${IMAGE_TAG} to PREPROD"
-    - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-preprod/"'
-    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_PREPROD_TOKEN}"'
-
-deploy-prod:
-  stage: deploy-prod
-  image: ${CURL_IMAGE}
-  tags:
-    - docker
-  extends:
-    - .curl-ssl-setup
-    - .rules-deploy-prod
-  timeout: 10 minutes
-  retry:
-    max: 2
-    when:
-      - runner_system_failure
-      - api_failure
-  needs:
-    - job: build-image-prod
-      artifacts: false
-    - job: deploy-preprod
-      artifacts: false
-  environment:
-    name: production
-    deployment_tier: production
-    url: https://mesaides.france-renov.gouv.fr
-  variables:
-    JSON_CONTENT_TYPE: "Content-Type: application/json"
-    IMAGE_TAG: "${CI_COMMIT_TAG}"
-  script:
-    - echo "=== Deploy Info (PROD) ==="
-    - echo "IMAGE_TAG=${IMAGE_TAG}"
-    - echo "TAG=${CI_COMMIT_TAG}"
-    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
-    - echo "PIPELINE=${CI_PIPELINE_ID}"
-    - echo "==========================="
-    - echo "Deploying ${IMAGE_TAG} to PROD"
-    - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-prod/"'
-    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_PROD_TOKEN}"'
+# Note: Les déploiements preprod/prod sont gérés directement via Jenkins.
+# GitLab CI ne fait que builder les images, Jenkins se charge du déploiement.
