@@ -54,8 +54,8 @@ COPY mdx-components.tsx mdxOptions.mjs blogSitemap.ts next.config.mjs tsconfig.j
 
 # Build-time environment variables
 # NEXT_PUBLIC_* variables are inlined at build time and cannot be changed at runtime
-# Only variables that differ between environments need to be passed as build args
-# Base values are loaded from .env copied above
+# These ARGs are part of Docker's cache key - if any value changes, the build layer is invalidated
+# This ensures each environment (dev, recette, preprod, prod) gets correctly inlined values
 ARG NEXT_PUBLIC_COMMIT_ID
 ARG NEXT_PUBLIC_MATOMO_URL
 ARG NEXT_PUBLIC_MATOMO_SITE_ID

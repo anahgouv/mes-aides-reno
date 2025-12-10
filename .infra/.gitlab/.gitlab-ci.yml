@@ -1,3 +1,27 @@
+# =================================================================
+# TODO: Améliorations sécurité à implémenter
+# =================================================================
+# 1. Abaisser CS_SEVERITY_THRESHOLD de "HIGH" à "MEDIUM" dans container_scanning
+#    pour détecter plus de vulnérabilités (actuellement seules HIGH/CRITICAL sont reportées)
+#
+# 2. Ajouter validation des credentials au début des jobs de déploiement :
+#    - Vérifier que NEXUS_SA, NEXUS_SA_PASSWORD sont définis avant docker login
+#    - Vérifier que JENKINS_DEPLOY_*_TOKEN sont définis avant les appels curl
+#    Exemple:
+#      before_script:
+#        - |
+#          for var in NEXUS_SA NEXUS_SA_PASSWORD; do
+#            if [ -z "${!var}" ]; then
+#              echo "Error: Required variable $var is not set"
+#              exit 1
+#            fi
+#          done
+#
+# 3. Ajouter vérification post-déploiement Jenkins :
+#    - Après l'appel curl, interroger l'API Jenkins pour vérifier le succès du job
+#    - Exemple: curl -s "${JENKINS_JOB_URL}/lastBuild/api/json" | jq -r '.result'
+# =================================================================
+
 include:
   - local: '.infra/.gitlab/extends/common.yml'
   - local: '.infra/.gitlab/extends/rules.yml'
@@ -44,8 +68,9 @@ stages:
   - test
   - quality
   - build-image
-  - deploy
-  - release
+  - deploy          # dev, recette
+  - release         # build preprod/prod images
+  - deploy-prod     # preprod, prod
 
 # =================================================================
 # Build Stage
@@ -489,6 +514,14 @@ container_scanning:
     - if: $CI_COMMIT_BRANCH == 'develop'
       variables:
         CS_IMAGE: "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:latest"
+    # Sur main, scanner l'image 'latest' (même tag que develop pour l'instant)
+    - if: $CI_COMMIT_BRANCH == 'main'
+      variables:
+        CS_IMAGE: "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:latest"
+    # Note: Sur les tags de production (1.0.0), le container_scanning ne s'exécute pas
+    # car les images preprod/prod sont buildées dans le stage 'release' qui vient après.
+    # Le scan a déjà été effectué sur le tag RC (1.0.0-rc.1) qui contient le même code.
+    # Les seules différences sont les variables NEXT_PUBLIC_* inlinées au build time.
 
 # =================================================================
 # Deploy Stage
@@ -510,6 +543,10 @@ deploy-dev:
   needs:
     - job: container_scanning
       artifacts: false
+  environment:
+    name: development
+    deployment_tier: development
+    url: https://mesaides-france-renov-qual.anah.fr
   variables:
     JSON_CONTENT_TYPE: "Content-Type: application/json"
     IMAGE_TAG: "latest"
@@ -541,6 +578,12 @@ deploy-dev-mr:
   needs:
     - job: container_scanning
       artifacts: false
+  environment:
+    name: review/${CI_MERGE_REQUEST_IID}
+    deployment_tier: development
+    url: https://mesaides-france-renov-qual.anah.fr
+    on_stop: stop-dev-mr
+    auto_stop_in: 1 week
   variables:
     JSON_CONTENT_TYPE: "Content-Type: application/json"
     IMAGE_TAG: "mr-${CI_MERGE_REQUEST_IID}"
@@ -555,6 +598,25 @@ deploy-dev-mr:
     - echo "Deploying MR image ${IMAGE_TAG} to DEV"
     - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-dev/"'
     - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_DEV_TOKEN}"'
+
+# Stop environment when MR is closed/merged
+stop-dev-mr:
+  stage: deploy
+  image: ${ALPINE_IMAGE}
+  tags:
+    - docker
+  needs: []
+  variables:
+    GIT_STRATEGY: none
+  environment:
+    name: review/${CI_MERGE_REQUEST_IID}
+    action: stop
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TITLE !~ /draft/i
+      when: manual
+      allow_failure: true
+  script:
+    - echo "Environment review/${CI_MERGE_REQUEST_IID} stopped"
 
 deploy-recette:
   stage: deploy
@@ -573,6 +635,10 @@ deploy-recette:
   needs:
     - job: container_scanning
       artifacts: false
+  environment:
+    name: staging
+    deployment_tier: staging
+    url: https://mesaides-france-renov-rec.anah.fr
   variables:
     JSON_CONTENT_TYPE: "Content-Type: application/json"
   script:
@@ -586,38 +652,147 @@ deploy-recette:
     - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${CI_COMMIT_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_RECETTE_TOKEN}"'
 
 # =================================================================
-# Release Stage (Production - retag RC image)
+# Build Stage - Preprod/Prod (rebuild avec variables NEXT_PUBLIC_* par environnement)
 # =================================================================
-release:
+# Note: Les variables NEXT_PUBLIC_* sont inlinées au build time.
+# Chaque environnement (preprod, prod) a ses propres valeurs définies
+# dans GitLab CI/CD Settings > Variables avec environment_scope.
+
+build-image-preprod:
   stage: release
   extends:
-    - .rules-release
     - .docker-login
-  timeout: 15 minutes
+    - .rules-build-preprod
+  timeout: 30 minutes
   retry:
     max: 2
     when:
       - runner_system_failure
       - stuck_or_timeout_failure
+  needs:
+    - job: container_scanning
+      optional: true
+      artifacts: false
+  environment:
+    name: preproduction
+    action: prepare
   variables:
-    GL_PRIVATE_TOKEN: "PRIVATE-TOKEN: ${API_ACCESS_TOKEN}"
-  before_script:
-    # Validate required variables
-    - |
-      if [ -z "$API_ACCESS_TOKEN" ]; then
-        echo "Error: API_ACCESS_TOKEN is not set"
-        exit 1
-      fi
-    - apk add --no-cache jq
-    # Réutilise le login de .docker-login (inclut aussi PACKAGE_VERSION)
-    - !reference [.docker-login, before_script]
+    IMAGE_TAG: "${CI_COMMIT_TAG}-preprod"
   script:
-    # Find the RC tag to promote (same commit)
-    - chmod +x ./.infra/.gitlab/scripts/check-tag.sh
-    - PROMOTABLE=$(./.infra/.gitlab/scripts/check-tag.sh -c "${CI_COMMIT_SHA}" -a "${GL_PRIVATE_TOKEN}" -u "${CI_API_V4_URL}/projects/" -i "${CI_PROJECT_ID}" -t "${CI_COMMIT_TAG}")
-    - echo "Promoting ${PROMOTABLE} to ${CI_COMMIT_TAG}"
-    # Pull RC image and retag as production
-    - docker pull "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PROMOTABLE}"
-    - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PROMOTABLE}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_TAG}"
-    - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_TAG}"
-    - echo "Released ${CONTAINER_IMAGE}:${CI_COMMIT_TAG}"
+    - echo "=== Build Info (PREPROD) ==="
+    - echo "TAG=${CI_COMMIT_TAG}"
+    - echo "IMAGE_TAG=${IMAGE_TAG}"
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "IMAGE=${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+    - echo "============================="
+    - !reference [.docker-build, script]
+    - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_SHA}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+    - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+    - echo "Pushed ${CONTAINER_IMAGE}:${IMAGE_TAG}"
+
+build-image-prod:
+  stage: release
+  extends:
+    - .docker-login
+    - .rules-build-prod
+  timeout: 30 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+  needs:
+    - job: container_scanning
+      optional: true
+      artifacts: false
+  environment:
+    name: production
+    action: prepare
+  variables:
+    IMAGE_TAG: "${CI_COMMIT_TAG}"
+  script:
+    - echo "=== Build Info (PROD) ==="
+    - echo "TAG=${CI_COMMIT_TAG}"
+    - echo "IMAGE_TAG=${IMAGE_TAG}"
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "IMAGE=${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+    - echo "=========================="
+    - !reference [.docker-build, script]
+    - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_SHA}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+    - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
+    - echo "Pushed ${CONTAINER_IMAGE}:${IMAGE_TAG}"
+
+# =================================================================
+# Deploy Stage - Preprod/Prod
+# =================================================================
+deploy-preprod:
+  stage: deploy-prod
+  image: ${CURL_IMAGE}
+  tags:
+    - docker
+  extends:
+    - .curl-ssl-setup
+    - .rules-deploy-preprod
+  timeout: 10 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - api_failure
+  needs:
+    - job: build-image-preprod
+      artifacts: false
+  environment:
+    name: preproduction
+    deployment_tier: staging
+    url: https://mesaides-france-renov-preprod.anah.fr
+  variables:
+    JSON_CONTENT_TYPE: "Content-Type: application/json"
+    IMAGE_TAG: "${CI_COMMIT_TAG}-preprod"
+  script:
+    - echo "=== Deploy Info (PREPROD) ==="
+    - echo "IMAGE_TAG=${IMAGE_TAG}"
+    - echo "TAG=${CI_COMMIT_TAG}"
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "PIPELINE=${CI_PIPELINE_ID}"
+    - echo "=============================="
+    - echo "Deploying ${IMAGE_TAG} to PREPROD"
+    - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-preprod/"'
+    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_PREPROD_TOKEN}"'
+
+deploy-prod:
+  stage: deploy-prod
+  image: ${CURL_IMAGE}
+  tags:
+    - docker
+  extends:
+    - .curl-ssl-setup
+    - .rules-deploy-prod
+  timeout: 10 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - api_failure
+  needs:
+    - job: build-image-prod
+      artifacts: false
+    - job: deploy-preprod
+      artifacts: false
+  environment:
+    name: production
+    deployment_tier: production
+    url: https://mesaides.france-renov.gouv.fr
+  variables:
+    JSON_CONTENT_TYPE: "Content-Type: application/json"
+    IMAGE_TAG: "${CI_COMMIT_TAG}"
+  script:
+    - echo "=== Deploy Info (PROD) ==="
+    - echo "IMAGE_TAG=${IMAGE_TAG}"
+    - echo "TAG=${CI_COMMIT_TAG}"
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "PIPELINE=${CI_PIPELINE_ID}"
+    - echo "==========================="
+    - echo "Deploying ${IMAGE_TAG} to PROD"
+    - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-prod/"'
+    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_PROD_TOKEN}"'
