@@ -354,11 +354,15 @@ quality:
 # =================================================================
 # Build Docker Image Stage
 # =================================================================
-build-image:
+
+# ---------------------------------------------------------------------
+# Build Docker Image for Development (develop branch + dev tags)
+# ---------------------------------------------------------------------
+build-image-dev:
   stage: build-image
   extends:
     - .docker-login
-    - .rules-build
+    - .rules-build-dev
   timeout: 30 minutes
   retry:
     max: 2
@@ -370,10 +374,47 @@ build-image:
     - job: quality
       optional: true
       artifacts: false
-    # Security gates - bloquants sur les tags dev/rc
+    # Security gates - bloquants sur les tags dev
     - job: gemnasium-dependency_scanning
       optional: true
       artifacts: false
+  environment:
+    name: development
+    action: prepare
+  script:
+    - echo "=== Build Info ==="
+    - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
+    - echo "REF=${CI_COMMIT_REF_NAME}"
+    - echo "VERSION=${PACKAGE_VERSION}"
+    - echo "IMAGE=${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+    - echo "==================="
+    - !reference [.docker-build, script]
+    - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_SHA}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+    - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+    - echo "Pushed ${CONTAINER_IMAGE}:${PACKAGE_VERSION}"
+
+# ---------------------------------------------------------------------
+# Build Docker Image for RC (rc tags for staging/recette)
+# ---------------------------------------------------------------------
+build-image-rc:
+  stage: build-image
+  extends:
+    - .docker-login
+    - .rules-build-rc
+  timeout: 30 minutes
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+  needs:
+    # Security gates - bloquants sur les tags rc
+    - job: gemnasium-dependency_scanning
+      optional: true
+      artifacts: false
+  environment:
+    name: staging
+    action: prepare
   script:
     - echo "=== Build Info ==="
     - echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
@@ -495,7 +536,10 @@ container_scanning:
     # Ne reporter que les vulnérabilités HIGH et CRITICAL (réduit le bruit)
     CS_SEVERITY_THRESHOLD: "HIGH"
   needs:
-    - job: build-image
+    - job: build-image-dev
+      optional: true
+      artifacts: false
+    - job: build-image-rc
       optional: true
       artifacts: false
     - job: build-image-mr
