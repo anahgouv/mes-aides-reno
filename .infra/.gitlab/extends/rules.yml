@@ -44,6 +44,8 @@
   rules:
     - if: $CI_COMMIT_BRANCH == 'develop'
       when: on_success
+    - if: $CI_COMMIT_BRANCH == 'main'
+      when: on_success
 
 # Rules for building MR image (manual, blocking if fails)
 .rules-build-mr:
