@@ -49,8 +49,7 @@ COPY lib ./lib
 COPY utils ./utils
 COPY data ./data
 COPY fonts ./fonts
-COPY articles ./articles
-COPY mdx-components.tsx mdxOptions.mjs blogSitemap.ts next.config.mjs tsconfig.json package.json middleware.ts postcss.config.js ./
+COPY next.config.mjs tsconfig.json package.json middleware.ts postcss.config.js ./
 
 # Build-time environment variables
 # NEXT_PUBLIC_* variables are inlined at build time and cannot be changed at runtime
