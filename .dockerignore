@@ -36,6 +36,7 @@ Dockerfile
 *.Dockerfile
 docker-compose*.yaml
 compose*.yaml
+.dockerignore
 
 # Documentation
 README.md
@@ -72,3 +73,6 @@ Thumbs.db
 # Storybook
 .storybook/
 storybook-static/
+
+# Miscellaneous
+sonar-project.properties
