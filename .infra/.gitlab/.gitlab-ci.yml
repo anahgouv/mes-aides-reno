@@ -91,24 +91,21 @@ build-deps:
         - yarn.lock
     paths:
       - .yarn-cache/
-      - .next/cache/
     when: always
     policy: pull-push
   script:
-    - mkdir -p .yarn-cache .next/cache
+    - mkdir -p .yarn-cache
     - |
       docker run --rm \
         -v "${CI_PROJECT_DIR}:/app" \
         -v "${CI_PROJECT_DIR}/.yarn-cache:/app/.yarn-cache" \
-        -v "${CI_PROJECT_DIR}/.next/cache:/app/.next/cache" \
         -w /app \
         -e YARN_CACHE_FOLDER=/app/.yarn-cache \
         ${NODE_IMAGE} \
-        sh -c "apk add --no-cache libc6-compat && yarn install --frozen-lockfile && yarn build"
+        sh -c "apk add --no-cache libc6-compat && yarn install --frozen-lockfile"
   artifacts:
     paths:
       - node_modules/
-      - .next/
     exclude:
       - node_modules/.cache/**/*
     expire_in: 1 day
