@@ -2513,6 +2513,11 @@ clsx@^2.1.0:
   resolved "https://registry.yarnpkg.com/clsx/-/clsx-2.1.1.tgz#eed397c9fd8bd882bfb18deab7102049a2f32999"
   integrity sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==
 
+codeclimate-types@^0.3.0:
+  version "0.3.1"
+  resolved "https://registry.yarnpkg.com/codeclimate-types/-/codeclimate-types-0.3.1.tgz#a50bd181506b5ce5bd3940eca07c1c53c770416b"
+  integrity sha512-JCAaPG3tAYlVQQE9NP5kgsXBxPfSmflUI7manmbllUd9TN+1p/SXZkOsMAlPXCp3gcqNVL0itxMjcgKF0nBmJg==
+
 collapse-white-space@^2.0.0:
   version "2.1.0"
   resolved "https://registry.yarnpkg.com/collapse-white-space/-/collapse-white-space-2.1.0.tgz#640257174f9f42c740b40f3b55ee752924feefca"
@@ -3349,6 +3354,21 @@ eslint-config-prettier@^9.1.0:
   version "9.1.2"
   resolved "https://registry.yarnpkg.com/eslint-config-prettier/-/eslint-config-prettier-9.1.2.tgz#90deb4fa0259592df774b600dbd1d2249a78ce91"
   integrity sha512-iI1f+D2ViGn+uvv5HuHVUamg8ll4tN+JRHGc6IJi4TP9Kl976C57fzPXgseXNs8v0iA8aSJpHsTWjDb9QJamGQ==
+
+eslint-formatter-codeclimate@^2.0.0:
+  version "2.0.0"
+  resolved "https://registry.yarnpkg.com/eslint-formatter-codeclimate/-/eslint-formatter-codeclimate-2.0.0.tgz#6bedfbce6b48ef744b14db8e64e45a8f93b8663e"
+  integrity sha512-Xg/5QWF5o/BijQvZzOFojzxQkWoKQIZatGSEx9pfOkdrcx8ovh+J1N+IvwK210jrj8+yRvFGDJLWV8oEQP3T6A==
+  dependencies:
+    codeclimate-types "^0.3.0"
+
+eslint-formatter-gitlab@^7.0.1:
+  version "7.0.1"
+  resolved "https://registry.yarnpkg.com/eslint-formatter-gitlab/-/eslint-formatter-gitlab-7.0.1.tgz#d2f49aa701ec28fe4ca05b162e5e5131e8bfb66c"
+  integrity sha512-JYZ2bWR2+gKoNZ4UzRf7oEewyrJqQaieAlScdaEAAnhNM6ISFBsgoI8pxQW/CpbTHFoELjGpeDIfiohbwNf6vQ==
+  dependencies:
+    eslint-formatter-codeclimate "^2.0.0"
+    yaml "^2.0.0"
 
 eslint-import-resolver-alias@^1.1.2:
   version "1.1.2"

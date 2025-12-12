@@ -45,6 +45,22 @@
         -f .infra/docker/Dockerfile .
 
 # ---------------------------------------------------------------------
+# Node.js Cache Template (yarn with fallback keys)
+# ---------------------------------------------------------------------
+.node-cache:
+  cache:
+    key:
+      files:
+        - yarn.lock
+      prefix: yarn
+    paths:
+      - .yarn-cache/
+    policy: pull
+    fallback_keys:
+      - yarn-${CI_DEFAULT_BRANCH}
+      - yarn-default
+
+# ---------------------------------------------------------------------
 # Test Artifacts Configuration (coverage + junit reports)
 # ---------------------------------------------------------------------
 .test-artifact:

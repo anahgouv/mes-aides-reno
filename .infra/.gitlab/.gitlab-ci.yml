@@ -88,10 +88,14 @@ build-deps:
     key:
       files:
         - yarn.lock
+      prefix: yarn
     paths:
       - .yarn-cache/
     when: always
     policy: pull-push
+    fallback_keys:
+      - yarn-${CI_DEFAULT_BRANCH}
+      - yarn-default
   script:
     - mkdir -p .yarn-cache
     - |
@@ -150,18 +154,24 @@ lint:
   image: ${NODE_IMAGE}
   tags:
     - docker
-  extends: .rules-quality
+  extends:
+    - .rules-quality
+    - .node-cache
   timeout: 15 minutes
   needs: ["build-deps"]
-  cache:
-    key:
-      files:
-        - yarn.lock
-    paths:
-      - .yarn-cache/
-    policy: pull
   script:
-    - yarn lint
+    # Run ESLint with GitLab Code Quality formatter
+    - yarn lint --format gitlab --output-file gl-code-quality-report.json || true
+    # Fail if there are major issues (errors)
+    - |
+      if [ -s gl-code-quality-report.json ]; then
+        node -e "process.exit(require('./gl-code-quality-report.json').some(i => i.severity === 'major') ? 1 : 0)"
+      fi
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+    expire_in: 7 days
   # TODO: Retirer allow_failure une fois les erreurs de lint corrigées
   allow_failure: true
 
@@ -170,16 +180,11 @@ type-check:
   image: ${NODE_IMAGE}
   tags:
     - docker
-  extends: .rules-quality
+  extends:
+    - .rules-quality
+    - .node-cache
   timeout: 15 minutes
   needs: ["build-deps"]
-  cache:
-    key:
-      files:
-        - yarn.lock
-    paths:
-      - .yarn-cache/
-    policy: pull
   script:
     - yarn type-check
   # TODO: Retirer allow_failure une fois les erreurs TypeScript corrigées
@@ -193,15 +198,9 @@ test:
   extends:
     - .rules-quality
     - .test-artifact
+    - .node-cache
   timeout: 30 minutes
   needs: ["build-deps"]
-  cache:
-    key:
-      files:
-        - yarn.lock
-    paths:
-      - .yarn-cache/
-    policy: pull
   script:
     - yarn test --coverage
 
@@ -213,7 +212,9 @@ deps-audit:
   image: ${NODE_IMAGE}
   tags:
     - docker
-  extends: .rules-quality
+  extends:
+    - .rules-quality
+    - .node-cache
   timeout: 10 minutes
   needs: []
   script:
@@ -228,6 +229,7 @@ shellcheck:
   image: ${SHELLCHECK_IMAGE}
   tags:
     - docker
+  interruptible: true
   needs: []
   timeout: 5 minutes
   script:
@@ -254,6 +256,7 @@ shfmt:
   image: ${SHFMT_IMAGE}
   tags:
     - docker
+  interruptible: true
   needs: []
   timeout: 5 minutes
   script:
@@ -323,6 +326,7 @@ quality:
   image: ${SONAR_IMAGE}
   tags:
     - docker
+  interruptible: true
   timeout: 15 minutes
   needs:
     - job: test
@@ -648,6 +652,7 @@ stop-dev-mr:
   image: ${ALPINE_IMAGE}
   tags:
     - docker
+  timeout: 5 minutes
   needs: []
   variables:
     GIT_STRATEGY: none
