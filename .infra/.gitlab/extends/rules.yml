@@ -4,23 +4,27 @@
 #
 # Pipeline Triggers Guide:
 # ------------------------
-# Branch 'develop'           -> build-image-dev (auto), deploy-dev (auto)
-# Branch 'main'              -> build-image-dev (manuel), deploy-dev (auto après build)
-# MR (non-draft)             -> build-image-mr (manuel), deploy-dev-mr (manuel)
-# Tag 1.0.0-dev.N            -> build-image-dev (auto), pas de deploy
-# Tag 1.0.0-rc.N             -> build-image-rc (auto), deploy-recette (manuel)
-# Tag 1.0.0                  -> build-image-preprod (auto), build-image-prod (auto)
+# Branch 'develop'           -> quality/test jobs (auto), build-image-dev (auto), deploy-dev (auto)
+# Branch 'main'              -> quality/test jobs (auto), build-image-dev (manuel), deploy-dev (auto après build)
+# MR (non-draft)             -> quality/test jobs (auto), build-image-mr (manuel), container-scanning (auto), deploy-dev-mr (manuel)
+# Tag 1.0.0-dev.N            -> dependency-scanning (auto), build-image-dev (auto), container-scanning (auto)
+# Tag 1.0.0-rc.N             -> dependency-scanning (auto), build-image-rc (auto), container-scanning (auto), deploy-recette (manuel)
+# Tag 1.0.0                  -> dependency-scanning (auto), build-image-preprod/prod (auto), container-scanning-release (auto)
 #                               (deploy preprod/prod géré par Jenkins)
+#
+# Security Chain (tags prod):
+# ---------------------------
+# gemnasium-dependency_scanning -> build-image-preprod/prod -> container_scanning_release
 #
 # =================================================================
 
-# Rules for quality/test jobs (MR and develop only, not tags)
+# Rules for quality/test jobs (MR, develop, and main branches, not tags)
 .rules-quality:
   interruptible: true
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TITLE !~ /draft/i
       when: on_success
-    - if: $CI_COMMIT_BRANCH == 'develop'
+    - if: $CI_COMMIT_BRANCH == 'develop' || $CI_COMMIT_BRANCH == 'main'
       when: on_success
 
 # Rules for building DEV Docker images (develop branch + dev tags)
