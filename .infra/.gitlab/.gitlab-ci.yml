@@ -755,9 +755,8 @@ build-image-prod:
 # Note: On scanne les deux images (preprod et prod) car elles peuvent différer
 # par leurs variables d'environnement inlinées au build time.
 container_scanning_release:
+  extends: container_scanning
   stage: release
-  tags:
-    - docker
   variables:
     CS_REGISTRY_USER: "$NEXUS_SA"
     CS_REGISTRY_PASSWORD: "$NEXUS_SA_PASSWORD"
