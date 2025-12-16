@@ -229,54 +229,24 @@ shellcheck:
   image: ${SHELLCHECK_IMAGE}
   tags:
     - docker
-  interruptible: true
+  extends: .rules-shell-linting
   needs: []
   timeout: 5 minutes
   script:
     - echo "Checking shell scripts..."
     - find . -name "*.sh" -not -path "./.git/*" -not -path "./node_modules/*" -print0 | xargs -0 shellcheck --severity=warning
-  rules:
-    # Auto-run si fichiers .sh modifies (bloquant)
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - "**/*.sh"
-      when: always
-    - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
-      changes:
-        - "**/*.sh"
-      when: always
-    # Manuel sinon sur MR (non-bloquant)
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: manual
-      allow_failure: true
-    - when: never
 
 shfmt:
   stage: test
   image: ${SHFMT_IMAGE}
   tags:
     - docker
-  interruptible: true
+  extends: .rules-shell-linting
   needs: []
   timeout: 5 minutes
   script:
     - echo "Checking shell script formatting..."
     - find . -name "*.sh" -not -path "./.git/*" -not -path "./node_modules/*" -print0 | xargs -0 shfmt -d -i 2 -ci
-  rules:
-    # Auto-run si fichiers .sh modifies (bloquant)
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - "**/*.sh"
-      when: always
-    - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
-      changes:
-        - "**/*.sh"
-      when: always
-    # Manuel sinon sur MR (non-bloquant)
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: manual
-      allow_failure: true
-    - when: never
 
 # ---------------------------------------------------------------------
 # Security Scanning (GitLab templates)
