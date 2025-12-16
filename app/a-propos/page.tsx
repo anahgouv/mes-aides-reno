@@ -21,7 +21,7 @@ Le code métier est basé sur le langage <a href="https://publi.codes">Publicode
 
 ## Mentions légales
 
-Ce site Web est opéré par l’Agence nationale de l’habitat (Anah). Téléphone Relation usager : 0806 70 38 03 (Service gratuit + prix d'un appel)
+Ce site Web est opéré par l’Agence nationale de l’habitat (Anah). Téléphone Relation usager : <a href="tel:0806703803">0806 70 38 03</a> (Service gratuit + prix d'un appel)
 `
 
 export const metadata: Metadata = {
