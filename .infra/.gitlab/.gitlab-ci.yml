@@ -283,8 +283,9 @@ gemnasium-dependency_scanning:
     - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
       exists:
         - "**/yarn.lock"
-    # Exécuter aussi sur les tags dev/rc pour scanner avant déploiement
-    - if: $CI_COMMIT_TAG =~ /^(\d+\.\d+\.\d+)-(dev|rc)\.\d+$/i
+    # Exécuter sur tous les tags (dev, rc, prod) pour détecter les CVE
+    # publiées entre le tag RC et le tag final de production
+    - if: $CI_COMMIT_TAG =~ /^(\d+\.\d+\.\d+)(-(dev|rc)\.\d+)?$/i
       exists:
         - "**/yarn.lock"
 
