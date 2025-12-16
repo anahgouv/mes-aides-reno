@@ -501,25 +501,28 @@ build-image-mr:
 # ---------------------------------------------------------------------
 # Le scan de vulnérabilités est exécuté automatiquement après le build
 # et doit réussir avant tout déploiement (sécurité bloquante)
+# Note: Les jobs build-image-* et container_scanning sont dans le même stage,
+# donc 'needs' est requis pour garantir que l'image existe avant le scan.
 container_scanning:
   stage: build-image
   tags:
     - docker
-  variables:
-    CS_REGISTRY_USER: "$NEXUS_SA"
-    CS_REGISTRY_PASSWORD: "$NEXUS_SA_PASSWORD"
-    # Ne reporter que les vulnérabilités HIGH et CRITICAL (réduit le bruit)
-    CS_SEVERITY_THRESHOLD: "HIGH"
   needs:
+    # Attendre le build correspondant au contexte (MR, develop, main, ou tag dev/rc)
+    - job: build-image-mr
+      optional: true
+      artifacts: false
     - job: build-image-dev
       optional: true
       artifacts: false
     - job: build-image-rc
       optional: true
       artifacts: false
-    - job: build-image-mr
-      optional: true
-      artifacts: false
+  variables:
+    CS_REGISTRY_USER: "$NEXUS_SA"
+    CS_REGISTRY_PASSWORD: "$NEXUS_SA_PASSWORD"
+    # Reporter les vulnérabilités MEDIUM, HIGH et CRITICAL
+    CS_SEVERITY_THRESHOLD: "MEDIUM"
   rules:
     # Sur les MRs, scanner l'image mr-X (automatique, bloquant)
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TITLE !~ /draft/i
@@ -537,10 +540,8 @@ container_scanning:
     - if: $CI_COMMIT_BRANCH == 'main'
       variables:
         CS_IMAGE: "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:latest"
-    # Note: Sur les tags de production (1.0.0), le container_scanning ne s'exécute pas
-    # car les images preprod/prod sont buildées dans le stage 'release' qui vient après.
-    # Le scan a déjà été effectué sur le tag RC (1.0.0-rc.1) qui contient le même code.
-    # Les seules différences sont les variables NEXT_PUBLIC_* inlinées au build time.
+    # Note: Sur les tags de production (1.0.0), voir container_scanning_release
+    # qui scanne les images preprod/prod dans le stage 'release'.
 
 # =================================================================
 # Deploy Stage
@@ -690,8 +691,9 @@ build-image-preprod:
       - runner_system_failure
       - stuck_or_timeout_failure
   needs:
-    - job: container_scanning
-      optional: true
+    # Security gate: dependency scanning doit passer avant le build des images de release
+    - job: gemnasium-dependency_scanning
+      optional: true  # optional car peut être désactivé via DEPENDENCY_SCANNING_DISABLED
       artifacts: false
   environment:
     name: preproduction
@@ -722,8 +724,9 @@ build-image-prod:
       - runner_system_failure
       - stuck_or_timeout_failure
   needs:
-    - job: container_scanning
-      optional: true
+    # Security gate: dependency scanning doit passer avant le build des images de release
+    - job: gemnasium-dependency_scanning
+      optional: true  # optional car peut être désactivé via DEPENDENCY_SCANNING_DISABLED
       artifacts: false
   environment:
     name: production
@@ -741,6 +744,36 @@ build-image-prod:
     - docker tag "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_SHA}" "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
     - docker push "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${IMAGE_TAG}"
     - echo "Pushed ${CONTAINER_IMAGE}:${IMAGE_TAG}"
+
+# ---------------------------------------------------------------------
+# Container Scanning for Release Images (preprod/prod)
+# ---------------------------------------------------------------------
+# Scanne les images preprod et prod après leur build dans le stage release.
+# Ces images ont des variables NEXT_PUBLIC_* différentes, donc un scan dédié
+# est nécessaire pour détecter d'éventuelles vulnérabilités introduites.
+# Note: On scanne les deux images (preprod et prod) car elles peuvent différer
+# par leurs variables d'environnement inlinées au build time.
+container_scanning_release:
+  stage: release
+  tags:
+    - docker
+  variables:
+    CS_REGISTRY_USER: "$NEXUS_SA"
+    CS_REGISTRY_PASSWORD: "$NEXUS_SA_PASSWORD"
+    CS_SEVERITY_THRESHOLD: "MEDIUM"
+  needs:
+    # Attendre que les deux images soient buildées et pushées avant de scanner
+    - job: build-image-preprod
+      artifacts: false
+    - job: build-image-prod
+      artifacts: false
+  parallel:
+    matrix:
+      - IMAGE_SUFFIX: ["-preprod", ""]
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+      variables:
+        CS_IMAGE: "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_TAG}${IMAGE_SUFFIX}"
 
 # =================================================================
 # Deploy Stage - Preprod/Prod
