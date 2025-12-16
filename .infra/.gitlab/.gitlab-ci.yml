@@ -161,11 +161,13 @@ lint:
   needs: ["build-deps"]
   script:
     # Run ESLint with GitLab Code Quality formatter
-    - yarn lint --format gitlab --output-file gl-code-quality-report.json || true
-    # Fail if there are major issues (errors)
+    - yarn lint --format gitlab --output-file gl-code-quality-report.json; LINT_EXIT=$?
+    # Fail if there are major issues (errors) or if ESLint crashed
     - |
-      if [ -s gl-code-quality-report.json ]; then
+      if [ -f gl-code-quality-report.json ] && [ -s gl-code-quality-report.json ]; then
         node -e "process.exit(require('./gl-code-quality-report.json').some(i => i.severity === 'major') ? 1 : 0)"
+      else
+        exit $LINT_EXIT
       fi
   artifacts:
     when: always
