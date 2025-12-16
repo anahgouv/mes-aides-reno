@@ -962,7 +962,7 @@
   dependencies:
     fast-glob "3.3.1"
 
-"@next/mdx@^15.4.10":
+"@next/mdx@^15.5.9":
   version "15.5.9"
   resolved "https://registry.yarnpkg.com/@next/mdx/-/mdx-15.5.9.tgz#bc141ec389a95294f7019c28ae3309b999a1bb36"
   integrity sha512-qG9GUKUMpnyD5vU+wNGFNsVDxuSdmYDaCEsScPNPIiplzfNSS7VZk1G2yQ2tgXz6KjFncdaqJPuDehFqFy/gjQ==
