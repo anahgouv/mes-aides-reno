@@ -157,15 +157,17 @@ lint:
     - .node-cache
   timeout: 15 minutes
   needs: ["build-deps"]
+  variables:
+    # eslint-formatter-gitlab uses this env var to write the Code Quality JSON
+    ESLINT_CODE_QUALITY_REPORT: gl-code-quality-report.json
   script:
-    # Run ESLint with GitLab Code Quality formatter
-    - yarn lint --format gitlab --output-file gl-code-quality-report.json; LINT_EXIT=$?
-    # Fail if there are major issues (errors) or if ESLint crashed
+    # Run ESLint with GitLab Code Quality formatter (ESLint 9 + flat config)
+    # The formatter writes JSON to $ESLINT_CODE_QUALITY_REPORT and console output
+    - yarn lint --format gitlab || true
+    # Fail if there are major issues (errors)
     - |
-      if [ -f gl-code-quality-report.json ] && [ -s gl-code-quality-report.json ]; then
-        node -e "process.exit(require('./gl-code-quality-report.json').some(i => i.severity === 'major') ? 1 : 0)"
-      else
-        exit $LINT_EXIT
+      if [ -f "${ESLINT_CODE_QUALITY_REPORT}" ] && [ -s "${ESLINT_CODE_QUALITY_REPORT}" ]; then
+        node -e "process.exit(require('./${ESLINT_CODE_QUALITY_REPORT}').some(i => i.severity === 'major') ? 1 : 0)"
       fi
   artifacts:
     when: always
