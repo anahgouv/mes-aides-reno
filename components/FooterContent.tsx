@@ -63,7 +63,7 @@ export default async function FooterContent() {
             Sauf mention contraire, tous les contenus de ce site sont sous{' '}
             <a
               title="licence MIT  - nouvelle fenêtre"
-              href="https://github.com/betagouv/reno/blob/master/LICENSE"
+              href={`${process.env.NEXT_PUBLIC_REPOSITORY_URL}/blob/master/LICENSE`}
               target="_blank"
             >
               licence MIT
@@ -94,7 +94,7 @@ export default async function FooterContent() {
             <br />
             <a
               title="Code source MesAidesRéno sur Github - nouvelle fenêtre"
-              href="https://github.com/betagouv/reno"
+              href={process.env.NEXT_PUBLIC_REPOSITORY_URL}
               rel="noopener external"
               target="_blank"
             >

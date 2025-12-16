@@ -2,6 +2,7 @@ import { PageBlock } from '@/components/UI'
 import { StartDsfrOnHydration } from '@/src/dsfr-bootstrap'
 import Breadcrumb from '@codegouvfr/react-dsfr/Breadcrumb'
 import { Metadata } from 'next/types'
+import { readableUrl } from '@/utils/strings'
 
 export const metadata: Metadata = {
   title: 'Confidentialité - Mes aides réno',
@@ -35,7 +36,9 @@ export default function APIDoc() {
         <p>
           Nous utilisons le traceur libre Matomo, via l'instance hébergée par
           les services de l'État sur{' '}
-          <a href="${process.env.NEXT_PUBLIC_MATOMO_URL}">stats.beta.gouv.fr</a>
+          <a href={process.env.NEXT_PUBLIC_MATOMO_URL}>
+            {readableUrl(process.env.NEXT_PUBLIC_MATOMO_URL)}
+          </a>
           .
         </p>
         <p>
@@ -56,7 +59,7 @@ export default function APIDoc() {
         </p>
         <h2>Refuser le suivi de votre usage du site</h2>
         <div id="matomo-opt-out"></div>
-        <script src="${process.env.NEXT_PUBLIC_MATOMO_URL}index.php?module=CoreAdminHome&action=optOutJS&divId=matomo-opt-out&language=auto&showIntro=1"></script>
+        <script src={`${process.env.NEXT_PUBLIC_MATOMO_URL}index.php?module=CoreAdminHome&action=optOutJS&divId=matomo-opt-out&language=auto&showIntro=1`}></script>
         <br />
         <h2>Partage des données de simulation à des sites Web tiers</h2>
         <p>

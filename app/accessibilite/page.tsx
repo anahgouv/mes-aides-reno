@@ -59,7 +59,7 @@ export default function APIDoc() {
           <a
             rel="noopener exteral"
             className="fr-link"
-            href="https://github.com/betagouv/reno"
+            href={process.env.NEXT_PUBLIC_REPOSITORY_URL}
           >
             est intégralement ouvert
           </a>
