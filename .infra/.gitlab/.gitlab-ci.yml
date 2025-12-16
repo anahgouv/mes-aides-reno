@@ -1,10 +1,8 @@
 # =================================================================
 # TODO: Améliorations sécurité à implémenter
 # =================================================================
-# 1. Abaisser CS_SEVERITY_THRESHOLD de "HIGH" à "MEDIUM" dans container_scanning
-#    pour détecter plus de vulnérabilités (actuellement seules HIGH/CRITICAL sont reportées)
 #
-# 2. Ajouter validation des credentials au début des jobs de déploiement :
+# 1. Ajouter validation des credentials au début des jobs de déploiement :
 #    - Vérifier que NEXUS_SA, NEXUS_SA_PASSWORD sont définis avant docker login
 #    - Vérifier que JENKINS_DEPLOY_*_TOKEN sont définis avant les appels curl
 #    Exemple:
@@ -17,7 +15,7 @@
 #            fi
 #          done
 #
-# 3. Ajouter vérification post-déploiement Jenkins :
+# 2. Ajouter vérification post-déploiement Jenkins :
 #    - Après l'appel curl, interroger l'API Jenkins pour vérifier le succès du job
 #    - Exemple: curl -s "${JENKINS_JOB_URL}/lastBuild/api/json" | jq -r '.result'
 # =================================================================
@@ -626,7 +624,9 @@ stop-dev-mr:
   tags:
     - docker
   timeout: 5 minutes
-  needs: []
+  needs:
+    - job: deploy-dev-mr
+      optional: true  # Allow stop even if deploy didn't run
   variables:
     GIT_STRATEGY: none
   environment:
