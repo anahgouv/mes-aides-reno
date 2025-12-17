@@ -49,8 +49,6 @@ next-env.d.ts
 
 data/*
 !data/README.md
-!data/exoneration_taxe_fonciere_population.csv
-!data/ort.csv
 !data/valeur-verte.csv
 
 deno.lock
