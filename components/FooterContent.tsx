@@ -69,19 +69,7 @@ export default async function FooterContent() {
             </a>{' '}
           </>
         }
-        contentDescription={
-          <>
-            <a
-              title="Code source MesAidesRéno sur Github - nouvelle fenêtre"
-              href={process.env.NEXT_PUBLIC_REPOSITORY_URL}
-              rel="noopener external"
-              target="_blank"
-            >
-              Le code source est disponible
-            </a>{' '}
-            en licence libre
-          </>
-        }
+        //contentDescription={}
         operatorLogo={{
           alt: 'Logo Mes Aides Réno',
           imgUrl: '/logo.svg',

@@ -14,7 +14,6 @@ le service est désormais pérennisé et déployé à l’échelle nationale sou
 ## Partenaires et développeurs
 
 Mes Aides Réno a été conçu pour être facilement réutilisable et intégrable par des services tiers.
-Le code du site <a href=${process.env.NEXT_PUBLIC_REPOSITORY_URL} >est intégralement ouvert</a>, et basé sur des bibliothèques elles-même ouvertes.
 
 Le code métier est basé sur le langage <a href="https://publi.codes">Publicodes</a> pour maximiser son ouverture et sa lisibilité.
 <a href="${process.env.NEXT_PUBLIC_APP_BASE_URL}/api-doc">Une API</a> est disponible pour comprendre notre modèle métier et réutiliser les données.
