@@ -20,7 +20,7 @@ export async function generateMetadata(
   parent?: ResolvingMetadata,
 ): Promise<Metadata> {
   return {
-    title: 'Mes aides réno 2025',
+    title: 'Mes aides réno 2026',
     description: description,
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_BASE_URL),
     openGraph: {
