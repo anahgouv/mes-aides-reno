@@ -1,27 +1,32 @@
 'use client'
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react'
 
-const LS_KEY = 'banniere';
+const LS_KEY = 'dsfr_banner_closed'
 
 interface BannerProps {
-  title: ReactNode;
-  description?: ReactNode;
+  title: ReactNode
+  description?: ReactNode
 }
 
-export default function Banner({ title, description = null }: BannerProps) {
-  const [bannerRead, setBannerRead] = useState<boolean | null>(null);
+export default function Banner({
+  title,
+  description = null,
+}: Readonly<BannerProps>) {
+  const [bannerRead, setBannerRead] = useState<boolean | null>(null)
 
   useEffect(() => {
-    const storedValue = localStorage.getItem(LS_KEY);
-    setBannerRead(storedValue === 'true');
-  }, []);
+    const storedValue = localStorage.getItem(LS_KEY)
+    setBannerRead(storedValue === 'true')
+  }, [])
 
   const closeBanner = () => {
-    localStorage.setItem(LS_KEY, 'true');
-    setBannerRead(true);
-  };
+    localStorage.setItem(LS_KEY, 'true')
+    setBannerRead(true)
+  }
 
-  if (bannerRead !== false) return null;
+  if (bannerRead !== false) {
+    return null
+  }
 
   return (
     <div className="fr-notice fr-notice--info">
@@ -29,17 +34,20 @@ export default function Banner({ title, description = null }: BannerProps) {
         <div className="fr-notice__body">
           <p>
             <span className="fr-notice__title">{title}</span>
-            <br />
-            {description && <span className="fr-notice__desc fr-text--bold">{description}</span>}
+            {description && (
+              <span className="fr-notice__desc">{description}</span>
+            )}
           </p>
           <button
-            title="fermer la bannière"
+            title="Masquer le message"
             onClick={closeBanner}
             type="button"
             className="fr-btn--close fr-btn"
-          />
+          >
+            Masquer le message
+          </button>
         </div>
       </div>
     </div>
-  );
+  )
 }
