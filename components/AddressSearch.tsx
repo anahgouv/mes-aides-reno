@@ -36,7 +36,7 @@ export default function AddressSearch({
     const asyncFetch = async () => {
       const apiAdresse = process.env.NEXT_PUBLIC_API_ADRESSE;
       const request = await fetch(
-        `${apiAdresse}/search/?q=${input}&limit=5`
+        `${apiAdresse}/geocodage/search/?q=${input}&limit=5`,
       )
       const { features } = await request.json()
       if (features.length == 0) {
