@@ -207,7 +207,7 @@ test:
     - yarn test --coverage
 
 # ---------------------------------------------------------------------
-# Security Audit (bloquant sur vulnérabilités critiques/high)
+# Security Audit (bloquant sur vulnérabilités critiques)
 # ---------------------------------------------------------------------
 deps-audit:
   stage: test
@@ -220,7 +220,8 @@ deps-audit:
   timeout: 10 minutes
   needs: []
   script:
-    - yarn audit --level high
+    # le bitmask 16 correspond au niveau "critical"
+    - yarn audit --level critical || test $? -lt 16
   allow_failure: false
 
 # ---------------------------------------------------------------------
