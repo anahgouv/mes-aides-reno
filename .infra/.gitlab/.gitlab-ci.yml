@@ -75,6 +75,7 @@ stages:
 build-deps:
   stage: build
   extends: .rules-quality
+  needs: [deps-audit]
   timeout: 30 minutes
   retry:
     max: 2
@@ -210,7 +211,7 @@ test:
 # Security Audit (bloquant sur vulnérabilités critiques)
 # ---------------------------------------------------------------------
 deps-audit:
-  stage: test
+  stage: build
   image: ${NODE_IMAGE}
   tags:
     - docker
