@@ -46,6 +46,7 @@
         --build-arg NEXT_PUBLIC_MATOMO_SITE_ID="${NEXT_PUBLIC_MATOMO_SITE_ID}" \
         --build-arg NEXT_PUBLIC_MARDATA_URL="${NEXT_PUBLIC_MARDATA_URL}" \
         --build-arg NEXT_PUBLIC_APP_BASE_URL="${NEXT_PUBLIC_APP_BASE_URL}" \
+        --build-arg MAIR_SKIP_DOWNLOAD_DATA="${MAIR_SKIP_DOWNLOAD_DATA}" \
         -t "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:${CI_COMMIT_SHA}" \
         -f .infra/docker/Dockerfile .
 

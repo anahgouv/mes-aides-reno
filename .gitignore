@@ -49,6 +49,8 @@ next-env.d.ts
 
 data/*
 !data/README.md
+!data/coeur-de-ville.csv
+!data/ort.csv
 !data/valeur-verte.csv
 
 deno.lock
