@@ -17,6 +17,8 @@ declare namespace NodeJS {
     MAIR_DG_ORT_DATA_URL: string
     MAIR_DG_COEUR_VILLE_PAGE_URL: string
     MAIR_DG_COEUR_VILLE_DATA_URL: string
+    MAIR_DG_RNC_PAGE_URL: string
+    MAIR_DG_RNC_DATA_URL: string
     MAIR_GITHUB_API_BASE: string
   }
 }

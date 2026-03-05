@@ -320,5 +320,4 @@ export const ResultsList = styled.ol`
   }
 `
 
-export const getCoproId = (selected) =>
-  selected && selected["Numéro d'immatriculation"]
+export const getCoproId = (selected) => selected && selected.id

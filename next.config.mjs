@@ -78,6 +78,9 @@ const nextConfig = {
     return [{ source: '/guide', destination: '/guide.html', permanent: false }]
   },
   output: 'standalone',
+  outputFileTracingIncludes: {
+    '/*': ['./data/copro_tiles/**'],
+  },
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'commons.wikimedia.org' }],
   },
