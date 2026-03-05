@@ -189,6 +189,8 @@ export default function Eligibility({
 }
 
 export function SharePage({ title = 'Partager la page' }) {
+  const [currentUrl, setCurrentUrl] = useState('')
+  useEffect(() => setCurrentUrl(window.location.href), [])
   return (
     <div className="fr-share fr-mt-5v">
       <p className="fr-share__title">{title}</p>
@@ -201,7 +203,7 @@ export function SharePage({ title = 'Partager la page' }) {
 
 Voici le lien vers ma simulation MesAidesRéno pour mon projet de rénovation énergétique :
 
-${window.location.href}
+${currentUrl}
 
 ℹ️ Petite précision : oui, le lien est très long ! C'est parce qu'il contient toutes les données de la simulation. Pas d'inquiétude, c'est volontaire et sécurisé.
 
@@ -222,7 +224,7 @@ L'équipe MesAidesRéno`,
             title="Cliquez pour partager le lien"
             onClick={() => {
               push(['trackEvent', 'Partage', 'Clic'])
-              navigator.clipboard.writeText(window.location).then(function () {
+              navigator.clipboard.writeText(window.location.href).then(function () {
                 alert('Adresse copiée dans le presse papier.')
               })
             }}
