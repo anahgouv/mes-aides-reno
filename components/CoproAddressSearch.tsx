@@ -176,19 +176,29 @@ export default function AddressSearch({ setChoice, situation, type }) {
         )}
         {copros?.length > 0 && !copro && (
           <ResultsList>
-            {copros.map((copro) => {
-              const { id, adresse } = copro
+            {copros.map((copro, index) => {
+              const { id, nom, adresse, distance_m } = copro
+              const dist = distance_m != null ? Math.round(distance_m) : null
 
               return (
                 <li
                   className={selectedCoproId === id ? 'selected' : ''}
-                  key={id}
+                  key={id ?? index}
                   onClick={() => {
                     setChoice(copro)
                     setCopro(copro)
                   }}
                 >
-                  <span>{adresse}</span>
+                  <span>
+                    <strong>{nom || adresse}</strong>
+                    {dist != null && ` à ${dist} m`}
+                    {nom && adresse && (
+                      <>
+                        <br />
+                        <small>{adresse}</small>
+                      </>
+                    )}
+                  </span>
                 </li>
               )
             })}
