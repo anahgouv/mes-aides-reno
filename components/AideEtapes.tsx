@@ -234,8 +234,16 @@ L'équipe MesAidesRéno`,
           </h3>
           <BlocConseiller situation={situation} />
           <p className="fr-mt-5v">
-            ℹ️ Plus de 600 conseillers France Rénov' vous accompagnent
-            gratuitement : projet, aides financières, choix des professionnels.
+            Les conseillers France Rénov’ sont des experts de la rénovation. Ils
+            vous apportent des informations neutres et gratuites pour bien
+            lancer votre projet. Ils vous renseignent sur les travaux les plus
+            adaptés à votre logement et à vos besoins, vous informent sur les
+            aides disponibles et vous orientent vers des professionnels
+            compétents.
+          </p>
+          <p>
+            Ce rendez-vous personnalisé est obligatoire pour pouvoir déposer une
+            demande d’aide pour une rénovation d’ampleur avec MaPrimeRénov’.
           </p>
         </Card>
         {hasMPA && situation['mpa . situation demandeur'] == '"occupant"' && (

@@ -48,13 +48,18 @@ export default function MPRA({
               {!isTMO && (
                 <div className="fr-alert fr-alert--info fr-my-10v">
                   <div className="fr-alert__title">
-                    Qui peut avoir MaPrimeRénov’ parcours accompagné ?
+                    Un rendez-vous obligatoire avec un conseiller France Rénov'
                   </div>
                   <p>
-                    Aujourd’hui, seuls les ménages très modestes peuvent en
-                    bénéficier. L’aide pourrait s’ouvrir aux autres revenus
-                    d’ici fin 2025. Revenez régulièrement, le simulateur sera
-                    mis à jour.
+                    Dès le début de votre projet, vous devez{' '}
+                    <a href="https://france-renov.gouv.fr/preparer-projet/trouver-conseiller">
+                      prendre rendez-vous avec un conseiller France Rénov’
+                    </a>. Ce premier échange permet de faire le point sur votre
+                    situation et de discuter des travaux possibles. Le
+                    conseiller vous donnera une liste des Accompagnateurs Rénov’
+                    présents sur votre territoire, pour la suite de votre
+                    projet. Ce rendez-vous personnalisé et gratuit est
+                    obligatoire pour pouvoir déposer votre demande d’aide.
                   </p>
                 </div>
               )}

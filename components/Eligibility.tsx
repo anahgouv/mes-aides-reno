@@ -25,6 +25,7 @@ import { categories, getCurDate, getRulesByCategoryByTypes } from './utils'
 import { textValueEquality } from './publicodes/utils'
 import useIsMobile from './useIsMobile'
 import ExplicationCoproprieteContent from './copropriete/ExplicationCoproprieteContent'
+import { BlocPartageLien } from '@/components/eligibility/BlocPartageLien'
 
 export default function Eligibility({
   setSearchParams,
@@ -96,22 +97,10 @@ export default function Eligibility({
           <span className="fr-text--bold">Étape suivante :</span> Mes démarches
         </p>
       </div>
-      <BlocEtMaintenant
-        title={<>Psst ! Votre projet mérite un vrai coup de pouce</>}
-        setSearchParams={setSearchParams}
-        withCTA
-        today={today}
-      >
-        <p>
-          Le service public vous accompagne : parlez à un conseiller France
-          Rénov'.
-        </p>
-      </BlocEtMaintenant>
       <p className="fr-mt-15v">
         {hasAides ? (
           <>
-            <span aria-hidden="true">🥳</span>Vous êtes éligible aux aides
-            ci-dessous :
+            <h3> Vous êtes éligible aux aides ci-dessous :</h3>
           </>
         ) : (
           <>Aucune aide disponible ne correspond à votre situation.</>
@@ -157,22 +146,11 @@ export default function Eligibility({
           }}
         />
       )}
-      {hasAides && (
-        <BlocEtMaintenant
-          title="Et maintenant, on fait quoi ?"
-          setSearchParams={setSearchParams}
-        >
-          <p>Un conseiller France Rénov’ peut vous aider à :</p>
-          <ul>
-            <li>🛠️ Identifier les bons travaux à faire</li>
-            <li>💰 Monter un plan de financement adapté</li>
-            <li>
-              🎯 Accéder aux aides auxquelles vous aurez droit au moment du
-              projet
-            </li>
-          </ul>
-        </BlocEtMaintenant>
-      )}
+      <BlocPartageLien
+        title="Sauvegarde de votre simulation"
+      >
+        <p>Conservez ce lien et retrouvez le détail de votre éligibilité</p>
+      </BlocPartageLien>
       <div
         className="fr-my-15v"
         css={`
