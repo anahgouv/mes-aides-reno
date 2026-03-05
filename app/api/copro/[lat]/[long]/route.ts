@@ -38,7 +38,7 @@ async function loadMeta() {
     if (!g.__coproTileCacheTick) g.__coproTileCacheTick = 0
     return meta
   })().catch((err) => {
-    delete (globalThis as G).__coproMetaPromise
+    delete (globalThis as any).__coproMetaPromise
     throw err
   })
 
@@ -165,7 +165,7 @@ export async function GET(req: Request, ctx: { params }) {
 
     const candidates = []
 
-    for (let r = 0; r <= 12; r++) {
+    for (let r = 0; r <= MAX_RADIUS; r++) {
       const keys = ringKeys(iLat, iLon, r)
 
       for (const k of keys) {
