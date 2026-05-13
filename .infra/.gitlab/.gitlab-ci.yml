@@ -555,7 +555,6 @@ deploy-dev:
   tags:
     - docker
   extends:
-    - .curl-ssl-setup
     - .rules-deploy-dev
   timeout: 10 minutes
   retry:
@@ -582,7 +581,7 @@ deploy-dev:
     - echo "===================="
     - echo "Deploying ${IMAGE_TAG} image to DEV"
     - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-dev/"'
-    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_DEV_TOKEN}"'
+    - 'curl --fail --show-error --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_DEV_TOKEN}"'
 
 deploy-dev-mr:
   stage: deploy
@@ -590,7 +589,6 @@ deploy-dev-mr:
   tags:
     - docker
   extends:
-    - .curl-ssl-setup
     - .rules-deploy-dev-mr
   timeout: 10 minutes
   retry:
@@ -620,7 +618,7 @@ deploy-dev-mr:
     - echo "===================="
     - echo "Deploying MR image ${IMAGE_TAG} to DEV"
     - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-dev/"'
-    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_DEV_TOKEN}"'
+    - 'curl --fail --show-error --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_DEV_TOKEN}"'
 
 # Stop environment when MR is closed/merged
 stop-dev-mr:
@@ -650,7 +648,6 @@ deploy-recette:
   tags:
     - docker
   extends:
-    - .curl-ssl-setup
     - .rules-deploy-recette
   timeout: 10 minutes
   retry:
@@ -675,7 +672,7 @@ deploy-recette:
     - echo "===================="
     - echo "Deploying ${CI_COMMIT_TAG} to RECETTE"
     - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-recette/"'
-    - 'curl --fail --show-error --cacert "${CURL_CA_CERT}" --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${CI_COMMIT_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_RECETTE_TOKEN}"'
+    - 'curl --fail --show-error --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${CI_COMMIT_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_RECETTE_TOKEN}"'
 
 # =================================================================
 # Build Stage - Preprod/Prod (rebuild avec variables NEXT_PUBLIC_* par environnement)

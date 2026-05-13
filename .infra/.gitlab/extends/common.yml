@@ -3,18 +3,6 @@
 # =================================================================
 
 # ---------------------------------------------------------------------
-# Curl SSL Setup Template
-# ---------------------------------------------------------------------
-# Downloads the Thawte intermediate certificate required for deploy.anah.fr
-# The server doesn't send the full certificate chain, so we need to provide it
-.curl-ssl-setup:
-  variables:
-    THAWTE_CA_URL: "https://cacerts.digicert.com/ThawteTLSECCCAG1.crt.pem"
-    CURL_CA_CERT: "/tmp/thawte-ca.pem"
-  before_script:
-    - curl -sf "${THAWTE_CA_URL}" -o "${CURL_CA_CERT}"
-
-# ---------------------------------------------------------------------
 # Docker Login Template
 # ---------------------------------------------------------------------
 .docker-login:
