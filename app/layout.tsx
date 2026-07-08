@@ -94,31 +94,10 @@ export default function RootLayout({
               },
             ]}
           />
-          {ENABLE_GUICHET_BANNER && (
-            <Banner
-              title={<>Loi de finances 2026<br/></>}
-              description={
-                <>
-                  En l'absence de loi de finances 2026, le dépôt de nouveaux
-                  dossiers MaPrimeRénov', Ma Prime Adapt, Ma Prime Logement
-                  Décent et Loc'Avantages est actuellement suspendu. Le
-                  simulateur Mes Aides Réno reste accessible. Nous vous invitons
-                  à consulter régulièrement le site{' '}
-                  <a
-                    href="https://france-renov.gouv.fr"
-                    title="france-renov.gouv.fr - lien externe - ouvre une nouvelle fenêtre"
-                    target="_blank"
-                    rel="noopener external"
-                    className="fr-notice__link"
-                  >
-                    france-renov.gouv.fr
-                  </a>{' '}
-                  pour suivre l’évolution de la situation.
-                </>
-              }
-            />
-          )}
           <Header />
+          {ENABLE_GUICHET_BANNER && (
+            <Banner />
+          )}
           {children}
           <Footer>
             <FooterContent />
