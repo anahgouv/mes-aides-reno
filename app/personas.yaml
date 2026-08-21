@@ -27,6 +27,7 @@
     gestes . isolation . vitres . MPR . quantité: 5
     gestes . isolation . vitres . CEE . surface: 6
     gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
+    gestes . chauffage . PAC . géo . CEE . Etas: "'entre 111 % et 169 %'"
     gestes . chauffage . bois . foyer et insert . CEE . Etas: "'entre 66 % et 72 %'"
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 72 % et 80 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
@@ -68,7 +69,7 @@
     gestes . chauffage . PAC . air-eau . CEE . montant: 0
     gestes . chauffage . PAC . solaire . MPR . montant: 11000
     gestes . chauffage . PAC . géo . MPR . montant: 11000
-    gestes . chauffage . PAC . géo . Coup de pouce . montant: 5000
+    gestes . chauffage . PAC . géo . Coup de pouce . montant: 1216.80
     gestes . chauffage . PAC . géo . CEE . montant: 0
     gestes . chauffage . raccordement réseau . chaleur . MPR . montant: 1200
     gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 0
@@ -95,6 +96,7 @@
     logement . surface: 110
     logement . période de construction: "'au moins 15 ans'"
     gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
+    gestes . chauffage . PAC . géo . CEE . Etas: "'entre 111 % et 169 %'"
     gestes . isolation . murs extérieurs . CEE . surface: 85
     gestes . isolation . murs intérieurs . CEE . surface: 85
     gestes . isolation . rampants . MPR . surface: 60
@@ -141,7 +143,7 @@
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 454.5
     gestes . chauffage . PAC . solaire . MPR . montant: 6000
     gestes . chauffage . PAC . géo . MPR . montant: 6000
-    gestes . chauffage . PAC . géo . Coup de pouce . montant: 5000
+    gestes . chauffage . PAC . géo . Coup de pouce . montant: 507
     gestes . chauffage . raccordement réseau . chaleur . MPR . montant: 400
     gestes . chauffage . raccordement réseau . froid . MPR . montant: 400
 
@@ -167,6 +169,7 @@
     logement . surface: 65
     logement . période de construction: "'au moins 15 ans'"
     gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
+    gestes . chauffage . PAC . géo . CEE . Etas: "'entre 111 % et 169 %'"
     gestes . isolation . murs extérieurs . CEE . surface: 85
     gestes . isolation . murs intérieurs . CEE . surface: 85
     gestes . isolation . rampants . MPR . surface: 60
@@ -211,7 +214,7 @@
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 170.45
     gestes . chauffage . PAC . solaire . MPR . montant: 9000
     gestes . chauffage . PAC . géo . MPR . montant: 9000
-    gestes . chauffage . PAC . géo . Coup de pouce . montant: 5000
+    gestes . chauffage . PAC . géo . Coup de pouce . montant: 177.45
     gestes . chauffage . raccordement réseau . chaleur . MPR . montant: 800
     gestes . chauffage . raccordement réseau . froid . MPR . montant: 800
 
@@ -323,8 +326,7 @@
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 72 % et 80 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
     gestes . chauffage . PAC . air-eau . CEE . Etas: "'supérieur à 140 %'"
-    gestes . chauffage . PAC . géo . CEE . usage: "'chauffage et eau chaude'"
-    gestes . chauffage . PAC . géo . CEE . Etas: "'entre 170 % et 200 %'"
+    gestes . chauffage . PAC . géo . CEE . Etas: "'entre 111 % et 169 %'"
     gestes . ventilation . double flux . CEE . type de ventilation: "'modulée'"
     CEE . projet . remplacement chaudière thermique: non
   valeurs attendues:
@@ -343,7 +345,7 @@
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 0
     gestes . chauffage . PAC . air-eau . CEE . montant: 262.08
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 0
-    gestes . chauffage . PAC . géo . CEE . montant: 1302
+    gestes . chauffage . PAC . géo . CEE . montant: 243.36
     gestes . chauffage . raccordement réseau . chaleur . Coup de pouce . montant: 0
     gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 386.4
 - description: |
@@ -375,8 +377,7 @@
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 66 % et 72 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
     gestes . chauffage . PAC . air-eau . CEE . Etas: "'supérieur à 140 %'"
-    gestes . chauffage . PAC . géo . CEE . usage: "'chauffage et eau chaude'"
-    gestes . chauffage . PAC . géo . CEE . Etas: "'entre 200 % et 230 %'"
+    gestes . chauffage . PAC . géo . CEE . Etas: "'supérieur à 170 %'"
     gestes . ventilation . double flux . CEE . type de ventilation: "'modulée'"
     CEE . projet . remplacement chaudière thermique: non
   valeurs attendues:
@@ -395,7 +396,7 @@
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 0
     gestes . chauffage . PAC . air-eau . CEE . montant: 109.2
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 0
-    gestes . chauffage . PAC . géo . CEE . montant: 1263
+    gestes . chauffage . PAC . géo . CEE . montant: 119.4
     gestes . chauffage . raccordement réseau . chaleur . Coup de pouce . montant: 0
     gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 353.7
 - description: |
@@ -430,8 +431,7 @@
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 72 % et 80 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
     gestes . chauffage . PAC . air-eau . CEE . Etas: "'supérieur à 140 %'"
-    gestes . chauffage . PAC . géo . CEE . usage: "'chauffage et eau chaude'"
-    gestes . chauffage . PAC . géo . CEE . Etas: "'supérieur à 230 %'"
+    gestes . chauffage . PAC . géo . CEE . Etas: "'supérieur à 170 %'"
     gestes . ventilation . double flux . CEE . type de ventilation: "'autoréglable'"
     CEE . projet . remplacement chaudière thermique: non
   valeurs attendues:
@@ -449,7 +449,7 @@
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 0
     gestes . chauffage . PAC . air-eau . CEE . montant: 82.46
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 0
-    gestes . chauffage . PAC . géo . CEE . montant: 412
+    gestes . chauffage . PAC . géo . CEE . montant: 83.58
     gestes . chauffage . raccordement réseau . chaleur . Coup de pouce . montant: 0
     gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 118.4
 

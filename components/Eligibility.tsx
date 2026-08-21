@@ -97,15 +97,13 @@ export default function Eligibility({
           <span className="fr-text--bold">Étape suivante :</span> Mes démarches
         </p>
       </div>
-      <p className="fr-mt-15v">
-        {hasAides ? (
-          <>
-            <h3> Vous êtes éligible aux aides ci-dessous :</h3>
-          </>
-        ) : (
-          <>Aucune aide disponible ne correspond à votre situation.</>
-        )}
-      </p>
+      {hasAides ? (
+        <h3 className="fr-mt-15v">Vous êtes éligible aux aides ci-dessous :</h3>
+      ) : (
+        <p className="fr-mt-15v">
+          Aucune aide disponible ne correspond à votre situation.
+        </p>
+      )}
       {situation["parcours d'aide"] == '"autonomie"' ? (
         <EligibilityMPA
           {...{
