@@ -40,7 +40,7 @@
     gestes . recommandés . audit . MPR . montant: 500
     gestes . chauffage . solaire . chauffe-eau solaire . MPR . montant: 4000
     gestes . chauffage . solaire . solaire combiné . MPR . montant: 10000
-    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 5000
+    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
     gestes . chauffage . solaire . partie thermique PVT eau . MPR . montant: 2500
     gestes . chauffage . chauffe-eau thermodynamique . MPR . montant: 1200
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 124.8
@@ -116,7 +116,7 @@
     gestes . chauffage . solaire . chauffe-eau solaire . MPR . montant: 2000
     gestes . chauffage . solaire . chauffe-eau solaire . CEE . montant: 192.8
     gestes . chauffage . solaire . solaire combiné . MPR . montant: 4000
-    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 5000
+    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
     gestes . chauffage . solaire . solaire combiné . CEE . montant: 0
     gestes . chauffage . solaire . partie thermique PVT eau . MPR . montant: 1000
     gestes . chauffage . solaire . partie thermique PVT eau . CEE . montant: 167
@@ -188,7 +188,7 @@
     gestes . chauffage . solaire . chauffe-eau solaire . MPR . montant: 3000
     gestes . chauffage . solaire . chauffe-eau solaire . CEE . montant: 220.8
     gestes . chauffage . solaire . solaire combiné . MPR . montant: 8000
-    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 5000
+    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
     gestes . chauffage . solaire . partie thermique PVT eau . MPR . montant: 2000
     gestes . chauffage . solaire . partie thermique PVT eau . CEE . montant: 167
     gestes . chauffage . chauffe-eau thermodynamique . MPR . montant: 800
@@ -334,7 +334,7 @@
     MPR . accompagnée . montant: 32000
     MPR . non accompagnée . éligible: oui
   autres valeurs attendues:
-    gestes . chauffage . solaire . solaire combiné . CEE . montant: 1078.4
+    gestes . chauffage . solaire . solaire combiné . CEE . montant: 269.6
     gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 124.8
     gestes . ventilation . double flux . CEE . montant: 336
@@ -385,7 +385,7 @@
     MPR . accompagnée . montant: 18000
     MPR . non accompagnée . éligible: oui
   autres valeurs attendues:
-    gestes . chauffage . solaire . solaire combiné . CEE . montant: 968
+    gestes . chauffage . solaire . solaire combiné . CEE . montant: 121
     gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 124.8
     gestes . ventilation . double flux . CEE . montant: 302.7
@@ -438,7 +438,7 @@
     MPR . accompagnée . pourcent: 0
     MPR . non accompagnée . éligible: oui
   autres valeurs attendues:
-    gestes . chauffage . solaire . solaire combiné . CEE . montant: 804
+    gestes . chauffage . solaire . solaire combiné . CEE . montant: 201
     gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 95.2
     gestes . ventilation . double flux . CEE . montant: 103.7

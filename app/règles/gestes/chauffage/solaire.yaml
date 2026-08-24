@@ -119,7 +119,7 @@ chauffage . solaire . solaire combiné . Coup de pouce . montant:
       - CEE . projet . remplacement chaudière thermique
       - CEE . conditions
   rend non applicable: CEE . montant
-  valeur: 5000 €
+  formule: 2 * CEE . montant
 chauffage . solaire . solaire combiné . Coup de pouce . question: CEE . projet . remplacement chaudière thermique
 chauffage . solaire . solaire combiné . CEE:
   non applicable si: CEE . projet . remplacement chaudière thermique
@@ -140,7 +140,7 @@ chauffage . solaire . solaire combiné . CEE . montant:
   applicable si: CEE . conditions
   produit:
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 chauffage . solaire . solaire combiné . CEE . barème:
   variations:
