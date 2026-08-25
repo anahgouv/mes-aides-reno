@@ -347,7 +347,7 @@
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 0
     gestes . chauffage . PAC . géo . CEE . montant: 243.36
     gestes . chauffage . raccordement réseau . chaleur . Coup de pouce . montant: 0
-    gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 386.4
+    gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 96.6
 - description: |
     3 sauts de DPE, passoire, enveloppe de 53200 k€ TTC, couple intermédiaire, sans remplacement chaudière en H2
   situation:
@@ -398,7 +398,7 @@
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 0
     gestes . chauffage . PAC . géo . CEE . montant: 119.4
     gestes . chauffage . raccordement réseau . chaleur . Coup de pouce . montant: 0
-    gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 353.7
+    gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 40.2
 - description: |
     Couple modeste, appart, presque passoire, 1 saut, sans remplacement chaudière en H3
   situation:
@@ -451,7 +451,7 @@
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 0
     gestes . chauffage . PAC . géo . CEE . montant: 83.58
     gestes . chauffage . raccordement réseau . chaleur . Coup de pouce . montant: 0
-    gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 118.4
+    gestes . chauffage . raccordement réseau . chaleur . CEE . montant: 29.6
 
 - description: |
     Individu aisé, presque passoire, 3 saut.
