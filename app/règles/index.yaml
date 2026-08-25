@@ -329,6 +329,12 @@ ménage . revenu . classe:
             alors: barème IdF
           - sinon: barème
 
+ménage . profil revenu:
+  variations:
+    - si: ménage . revenu . classe = 'très modeste'
+      alors: '"Précarité"'
+    - sinon: '"Classique"'
+
 logement . EPCI:
   formule: commune
   par défaut: '"242900314"'

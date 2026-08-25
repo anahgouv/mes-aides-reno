@@ -103,7 +103,7 @@ export const getInfoForPrime = ({ engine, dottedName, situation }) => {
       plafond:
         rules[dottedNameMpr + ' . plafond'] != null &&
         formatValue(engineSituation.evaluate(dottedNameMpr + ' . plafond')),
-      questions: [...filteredQuestion].filter((q) => rules[q].question),
+      questions: [...filteredQuestion].filter((q) => !!rules[q]?.question),
     }
   }
 

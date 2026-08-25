@@ -65,7 +65,6 @@ chauffage . PAC . air-eau . CEE . question:
   type: liste
   valeurs:
     - CEE . projet . remplacement chaudière thermique
-    - usage
     - Etas
 chauffage . PAC . air-eau . CEE . montant:
   applicable si: CEE . conditions
@@ -73,43 +72,22 @@ chauffage . PAC . air-eau . CEE . montant:
     - barème
     - facteur correctif surface
     - facteur correctif region
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
-chauffage . PAC . air-eau . CEE . usage:
-  question: Quel va être l'usage de cette pompe à chaleur ?
-  titre: Usage
-  une possibilité parmi:
-    possibilités:
-      - chauffage et eau chaude
-      - chauffage seulement
-chauffage . PAC . air-eau . CEE . usage . chauffage et eau chaude:
-  valeur: "'chauffage et eau chaude'"
-  titre: 'Chauffage et eau chaude'
-chauffage . PAC . air-eau . CEE . usage . chauffage seulement:
-  valeur: "'chauffage seulement'"
-  titre: 'Chauffage uniquement'
 chauffage . PAC . air-eau . CEE . Etas:
   question: Quelle serait l'efficacité énergétique saisonnière (Etas) de la Pompe à chaleur ?
   titre: Efficacité énergétique saisonnière
-  maximum: "'supérieur à 200 %'"
+  maximum: "'supérieur à 140 %'"
   une possibilité parmi:
     possibilités:
-      - 'entre 111 % et 140 %'
-      - 'entre 140 % et 170 %'
-      - 'entre 170 % et 200 %'
-      - 'supérieur à 200 %'
-chauffage . PAC . air-eau . CEE . Etas . entre 111 % et 140 %:
-  valeur: "'entre 111 % et 140 %'"
-  titre: 'Entre 111 % et 140 %'
-chauffage . PAC . air-eau . CEE . Etas . entre 140 % et 170 %:
-  valeur: "'entre 140 % et 170 %'"
-  titre: 'Entre 140 % et 170 %'
-chauffage . PAC . air-eau . CEE . Etas . entre 170 % et 200 %:
-  valeur: "'entre 170 % et 200 %'"
-  titre: 'Entre 170 % et 200 %'
-chauffage . PAC . air-eau . CEE . Etas . supérieur à 200 %:
-  valeur: "'supérieur à 200 %'"
-  titre: 'Supérieur à 200 %'
+      - 'entre 111 % et 139 %'
+      - 'supérieur à 140 %'
+chauffage . PAC . air-eau . CEE . Etas . entre 111 % et 139 %:
+  valeur: "'entre 111 % et 139 %'"
+  titre: 'Entre 111 % et 139 %'
+chauffage . PAC . air-eau . CEE . Etas . supérieur à 140 %:
+  valeur: "'supérieur à 140 %'"
+  titre: 'Supérieur à 140 %'
 chauffage . PAC . air-eau . CEE . surface: logement . surface
 chauffage . PAC . air-eau . CEE . facteur correctif surface:
   variations:
@@ -122,28 +100,16 @@ chauffage . PAC . air-eau . CEE . facteur correctif surface maison:
       alors: 0.5
     - si: surface < 90
       alors: 0.7
-    - si: surface < 110
+    - si: surface >= 90
       alors: 1
-    - si: surface < 130
-      alors: 1.1
-    - si: surface >= 130
-      alors: 1.6
 chauffage . PAC . air-eau . CEE . facteur correctif surface appartement:
   variations:
     - si: surface < 35
       alors: 0.5
     - si: surface < 60
       alors: 0.7
-    - si: surface < 70
+    - si: surface >= 60
       alors: 1
-    - si: surface < 90
-      alors: 1.2
-    - si: surface < 110
-      alors: 1.5
-    - si: surface < 130
-      alors: 1.9
-    - si: surface >= 130
-      alors: 2.5
 chauffage . PAC . air-eau . CEE . facteur correctif region:
   variations:
     - si: CEE . région = 'H1'
@@ -154,77 +120,28 @@ chauffage . PAC . air-eau . CEE . facteur correctif region:
       alors: 0.7
 chauffage . PAC . air-eau . CEE . barème:
   variations:
-    - si:
-        toutes ces conditions:
-          - logement . type = 'maison'
-          - usage = 'chauffage seulement'
+    - si: logement . type = 'maison'
       alors: barème maison chauffage
-    - si:
-        toutes ces conditions:
-          - logement . type = 'maison'
-          - usage = 'chauffage et eau chaude'
-      alors: barème maison chauffage et eau
-    - si:
-        toutes ces conditions:
-          - logement . type = 'appartement'
-          - usage = 'chauffage seulement'
+    - si: logement . type = 'appartement'
       alors: barème appartement chauffage
-    - si:
-        toutes ces conditions:
-          - logement . type = 'appartement'
-          - usage = 'chauffage et eau chaude'
-      alors: barème appartement chauffage et eau
 chauffage . PAC . air-eau . CEE . barème maison chauffage:
   variations:
-    - si: Etas = "entre 111 % et 140 %"
-      alors: 79500
-    - si: Etas = "entre 140 % et 170 %"
-      alors: 91600
-    - si: Etas = "entre 170 % et 200 %"
-      alors: 99700
-    - si: Etas = "supérieur à 200 %"
-      alors: 103400
-chauffage . PAC . air-eau . CEE . barème maison chauffage et eau:
-  variations:
-    - si: Etas = "entre 111 % et 140 %"
-      alors: 96700
-    - si: Etas = "entre 140 % et 170 %"
-      alors: 111500
-    - si: Etas = "entre 170 % et 200 %"
-      alors: 121400
-    - si: Etas = "supérieur à 200 %"
-      alors: 125800
+    - si: Etas = "entre 111 % et 139 %"
+      alors: 90900
+    - si: Etas = "supérieur à 140 %"
+      alors: 109200
 chauffage . PAC . air-eau . CEE . barème appartement chauffage:
   variations:
-    - si: Etas = "entre 111 % et 140 %"
-      alors: 38400
-    - si: Etas = "entre 140 % et 170 %"
-      alors: 44300
-    - si: Etas = "entre 170 % et 200 %"
-      alors: 48200
-    - si: Etas = "supérieur à 200 %"
-      alors: 50000
-chauffage . PAC . air-eau . CEE . barème appartement chauffage et eau:
-  variations:
-    - si: Etas = "entre 111 % et 140 %"
-      alors: 54000
-    - si: Etas = "entre 140 % et 170 %"
-      alors: 62300
-    - si: Etas = "entre 170 % et 200 %"
-      alors: 67800
-    - si: Etas = "supérieur à 200 %"
-      alors: 70300
+    - si: Etas = "entre 111 % et 139 %"
+      alors: 48700
+    - si: Etas = "supérieur à 140 %"
+      alors: 58900
 chauffage . PAC . air-eau . Coup de pouce:
 chauffage . PAC . air-eau . Coup de pouce . montant:
   applicable si: CEE . projet . remplacement chaudière thermique
   rend non applicable: CEE . montant
-  variations:
-    - si:
-        une de ces conditions:
-          - ménage . revenu . classe = 'très modeste'
-          - ménage . revenu . classe = 'modeste'
-      alors: 4000 €
-    - sinon: 2500 €
+  formule: 5 * CEE . montant
+
 chauffage . PAC . air-eau . Coup de pouce . question: CEE . projet . remplacement chaudière thermique
 
 chauffage . PAC . géo:

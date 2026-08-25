@@ -1,6 +1,10 @@
 - description: |
     4 sauts de DPE, enveloppe de 70 k€ TTC, couple très modeste avec enfant.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    logement . adresse: '"Régina"'
+    projet . définition: '"travaux inconnus"'
     ménage . personnes: 3
     ménage . revenu: 25000
     DPE . actuel: 6
@@ -22,6 +26,7 @@
     gestes . isolation . toitures terrasses . MPR . surface: 60
     gestes . isolation . vitres . MPR . quantité: 5
     gestes . isolation . vitres . CEE . surface: 6
+    gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
     gestes . chauffage . bois . foyer et insert . CEE . Etas: "'entre 66 % et 72 %'"
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 72 % et 80 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
@@ -59,7 +64,7 @@
     gestes . chauffage . bois . poêle . à granulés . MPR . montant: 1250
     gestes . chauffage . bois . poêle . à granulés . CEE . montant: 282.4
     gestes . chauffage . PAC . air-eau . MPR . montant: 5000
-    gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 4000
+    gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 1090.8
     gestes . chauffage . PAC . air-eau . CEE . montant: 0
     gestes . chauffage . PAC . solaire . MPR . montant: 11000
     gestes . chauffage . PAC . géo . MPR . montant: 11000
@@ -71,9 +76,12 @@
 - description: |
     3 sauts de DPE, passoire, enveloppe de 53200 k€ TTC, couple intermédiaire.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
     ménage . personnes: 2
     ménage . revenu: 35000
     DPE . actuel: 7
+    projet . définition: '"travaux inconnus"'
     projet . DPE visé: 4
     projet . travaux: 53200 / (1.055)
     logement . code région: "'24'"
@@ -86,6 +94,7 @@
     logement . type: "'maison'"
     logement . surface: 110
     logement . période de construction: "'au moins 15 ans'"
+    gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
     gestes . isolation . murs extérieurs . CEE . surface: 85
     gestes . isolation . murs intérieurs . CEE . surface: 85
     gestes . isolation . rampants . MPR . surface: 60
@@ -129,7 +138,7 @@
     gestes . chauffage . bois . poêle . à granulés . MPR . montant: 750
     gestes . chauffage . bois . poêle . à granulés . CEE . montant: 231.2
     gestes . chauffage . PAC . air-eau . MPR . montant: 3000
-    gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 2500
+    gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 454.5
     gestes . chauffage . PAC . solaire . MPR . montant: 6000
     gestes . chauffage . PAC . géo . MPR . montant: 6000
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 5000
@@ -139,6 +148,9 @@
 - description: |
     Couple modeste, appart, presque passoire, 1 saut.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     vous . propriétaire . condition: oui
     ménage . personnes: 2
     ménage . revenu: 25116
@@ -148,11 +160,13 @@
     ménage . code département: '"06"' # Zone climatique H3
     logement . code département: '"06"' # Zone climatique H3
     logement . propriétaire occupant: non
+    logement . résidence principale locataire: non
     logement . commune: "'06019'"
     logement . résidence principale: oui
     logement . type: "'appartement'"
     logement . surface: 65
     logement . période de construction: "'au moins 15 ans'"
+    gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
     gestes . isolation . murs extérieurs . CEE . surface: 85
     gestes . isolation . murs intérieurs . CEE . surface: 85
     gestes . isolation . rampants . MPR . surface: 60
@@ -194,7 +208,7 @@
     gestes . chauffage . bois . poêle . à granulés . MPR . montant: 1000
     gestes . chauffage . bois . poêle . à granulés . CEE . montant: 153.6
     gestes . chauffage . PAC . air-eau . MPR . montant: 4000
-    gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 4000
+    gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 170.45
     gestes . chauffage . PAC . solaire . MPR . montant: 9000
     gestes . chauffage . PAC . géo . MPR . montant: 9000
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 5000
@@ -204,6 +218,10 @@
 - description: |
     Individu intermédiaire, appart récent, 2 sauts.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . adresse: '"Besançon"'
     vous . propriétaire . condition: oui
     ménage . personnes: 1
     ménage . revenu: 25000
@@ -224,6 +242,9 @@
 - description: |
     Rennes, 3 sauts de DPE, ~ 50k € de travaux, couple intermédiaire.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     logement . commune: "'35238'" # Rennes, où on sait qu'il n'y a pas d'aides locales de la métropole
     logement . EPCI: "'243500139'"
     vous . propriétaire . condition: oui
@@ -244,6 +265,9 @@
 - description: |
     Couple aisé, passoire, 4 sauts, ~ 70k € de travaux
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     vous . propriétaire . condition: oui
     ménage . personnes: 2
     ménage . revenu: 70000
@@ -251,7 +275,12 @@
     projet . DPE visé: 2
     logement . code région: "'52'"
     logement . propriétaire occupant: non
+    logement . résidence principale locataire: oui
     logement . commune: "'29019'"
+    ménage . code région: "53"
+    ménage . code département: "29"
+    ménage . EPCI: "242900314"
+    ménage . commune: "29019"
     logement . résidence principale: oui
     logement . type: "'maison'"
     logement . surface: 130
@@ -266,6 +295,9 @@
 - description: |
     4 sauts de DPE, enveloppe de 70 k€ TTC, couple très modeste avec enfant, sans remplacement chaudière en H1
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     ménage . personnes: 3
     ménage . revenu: 25000
     DPE . actuel: 6
@@ -275,6 +307,7 @@
     logement . code département: "'25'" # Doubs / Zone climatique H1
     ménage . commune: "'25388'"
     ménage . EPCI: "'200065647'"
+    logement . adresse: '"Doubs"'
     logement . propriétaire occupant: oui
     logement . résidence principale propriétaire: oui
     logement . type: "'maison'"
@@ -289,8 +322,7 @@
     gestes . chauffage . bois . foyer et insert . CEE . Etas: "'entre 66 % et 72 %'"
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 72 % et 80 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
-    gestes . chauffage . PAC . air-eau . CEE . usage: "'chauffage et eau chaude'"
-    gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 140 % et 170 %'"
+    gestes . chauffage . PAC . air-eau . CEE . Etas: "'supérieur à 140 %'"
     gestes . chauffage . PAC . géo . CEE . usage: "'chauffage et eau chaude'"
     gestes . chauffage . PAC . géo . CEE . Etas: "'entre 170 % et 200 %'"
     gestes . ventilation . double flux . CEE . type de ventilation: "'modulée'"
@@ -309,7 +341,7 @@
     gestes . chauffage . bois . chaudière . automatique . Coup de pouce . montant: 0
     gestes . chauffage . bois . chaudière . automatique . CEE . montant: 330.4
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 0
-    gestes . chauffage . PAC . air-eau . CEE . montant: 1070
+    gestes . chauffage . PAC . air-eau . CEE . montant: 262.08
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 0
     gestes . chauffage . PAC . géo . CEE . montant: 1302
     gestes . chauffage . raccordement réseau . chaleur . Coup de pouce . montant: 0
@@ -317,11 +349,15 @@
 - description: |
     3 sauts de DPE, passoire, enveloppe de 53200 k€ TTC, couple intermédiaire, sans remplacement chaudière en H2
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     ménage . personnes: 2
     ménage . revenu: 35000
     DPE . actuel: 7
     projet . DPE visé: 4
     projet . travaux: 53200 / (1.055)
+    logement . adresse: '"Cher"'
     logement . code région: "'24'"
     logement . code département: "'18'" # Cher / Zone climatique H2
     logement . propriétaire occupant: oui
@@ -338,8 +374,7 @@
     gestes . chauffage . bois . foyer et insert . CEE . Etas: "'entre 72 % et 80 %'"
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 66 % et 72 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
-    gestes . chauffage . PAC . air-eau . CEE . usage: "'chauffage et eau chaude'"
-    gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 170 % et 200 %'"
+    gestes . chauffage . PAC . air-eau . CEE . Etas: "'supérieur à 140 %'"
     gestes . chauffage . PAC . géo . CEE . usage: "'chauffage et eau chaude'"
     gestes . chauffage . PAC . géo . CEE . Etas: "'entre 200 % et 230 %'"
     gestes . ventilation . double flux . CEE . type de ventilation: "'modulée'"
@@ -358,7 +393,7 @@
     gestes . chauffage . bois . chaudière . automatique . Coup de pouce . montant: 0
     gestes . chauffage . bois . chaudière . automatique . CEE . montant: 270.4
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 0
-    gestes . chauffage . PAC . air-eau . CEE . montant: 1068
+    gestes . chauffage . PAC . air-eau . CEE . montant: 109.2
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 0
     gestes . chauffage . PAC . géo . CEE . montant: 1263
     gestes . chauffage . raccordement réseau . chaleur . Coup de pouce . montant: 0
@@ -366,10 +401,18 @@
 - description: |
     Couple modeste, appart, presque passoire, 1 saut, sans remplacement chaudière en H3
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     ménage . personnes: 2
     ménage . revenu: 25000
+    ménage . code région: "93"
+    ménage . code département: "06"
+    ménage . EPCI: "240600593"
+    ménage . commune: "06019"
     DPE . actuel: 5
     projet . DPE visé: 4
+    logement . résidence principale locataire: oui
     logement . code département: '"06"' # Zone climatique H3
     logement . propriétaire occupant: non
     logement . commune: "'06019'"
@@ -386,8 +429,7 @@
     gestes . chauffage . bois . foyer et insert . CEE . Etas: "'entre 66 % et 72 %'"
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 72 % et 80 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
-    gestes . chauffage . PAC . air-eau . CEE . usage: "'chauffage et eau chaude'"
-    gestes . chauffage . PAC . air-eau . CEE . Etas: "'supérieur à 200 %'"
+    gestes . chauffage . PAC . air-eau . CEE . Etas: "'supérieur à 140 %'"
     gestes . chauffage . PAC . géo . CEE . usage: "'chauffage et eau chaude'"
     gestes . chauffage . PAC . géo . CEE . Etas: "'supérieur à 230 %'"
     gestes . ventilation . double flux . CEE . type de ventilation: "'autoréglable'"
@@ -405,7 +447,7 @@
     gestes . chauffage . bois . chaudière . automatique . Coup de pouce . montant: 0
     gestes . chauffage . bois . chaudière . automatique . CEE . montant: 210.4
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 0
-    gestes . chauffage . PAC . air-eau . CEE . montant: 394
+    gestes . chauffage . PAC . air-eau . CEE . montant: 82.46
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 0
     gestes . chauffage . PAC . géo . CEE . montant: 412
     gestes . chauffage . raccordement réseau . chaleur . Coup de pouce . montant: 0
@@ -414,10 +456,14 @@
 - description: |
     Individu aisé, presque passoire, 3 saut.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     ménage . personnes: 1
     ménage . revenu: 80000
     DPE . actuel: 5
     projet . DPE visé: 2
+    logement . adresse: '"Loireauxence"'
     logement . code région: "'52'"
     logement . propriétaire occupant: oui
     logement . résidence principale: oui
@@ -431,12 +477,35 @@
     Propriétaire éligible MPR geste, mais pas d'autres infos
   situation:
     vous . propriétaire . condition: oui
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale locataire: oui
+    logement . propriétaire occupant: non
+    logement . adresse: '"Loireauxence"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
+    ménage . personnes: 1
+    ménage . revenu: 17173
+    ménage . code région: "93"
+    ménage . code département: "06"
+    ménage . EPCI: "240600593"
+    ménage . commune: "06019"
+    DPE . actuel: 5
   valeurs attendues:
     MPR . accompagnée . condition éligibilité: oui
     MPR . non accompagnée . éligible: oui
 - description: |
     Couple très modeste, revenu 35k, enveloppe 49k rénove en Bretagne mais habite paris.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale locataire: oui
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
     ménage . personnes: 2
     ménage . revenu: 20000
     DPE . actuel: 5
@@ -453,6 +522,9 @@
 - description: |
     Couple moyen, revenu 35k, enveloppe 58k donc plafonnée, Bretagne.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     ménage . personnes: 2
     ménage . revenu: 35000
     DPE . actuel: 5
@@ -460,12 +532,20 @@
     projet . travaux: 58000
     logement . code région: "'53'"
     logement . propriétaire occupant: oui
+    logement . résidence principale propriétaire: oui
+    logement . adresse: '"Doubs"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
   valeurs attendues:
     MPR . accompagnée . montant: 18000
     MPR . non accompagnée . éligible: oui
 - description: |
     Couple moyen, revenu 35k, enveloppe 49k mais en IdF.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     vous . propriétaire . condition: oui
     logement . type: "'appartement'"
     logement . résidence principale propriétaire: oui
@@ -490,6 +570,9 @@
 - description: |
     Couple moyen aussi, combo Denormandie et taxe foncière à Chambéry
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
     vous . propriétaire . condition: oui
     logement . type: "'appartement'"
     logement . résidence principale locataire: oui
@@ -518,6 +601,15 @@
 - description: |
     Personne seule au revenu très modeste en Bretagne
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale propriétaire: oui
+    logement . adresse: '"Doubs"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
+    DPE . actuel: 5
     ménage . personnes: 1
     ménage . revenu: 13600
     logement . code région: "'53'"
@@ -528,6 +620,15 @@
 - description: |
     Personne seule au revenu juste avant le seuil modeste en IdF.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale propriétaire: oui
+    logement . adresse: '"Paris"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
+    DPE . actuel: 5
     ménage . personnes: 1
     ménage . revenu: 28933.8
     logement . code région: "'11'"
@@ -537,6 +638,15 @@
 - description: |
     Personne seule au revenu juste après le seuil modeste en IdF.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale propriétaire: oui
+    logement . adresse: '"Paris"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
+    DPE . actuel: 5
     ménage . personnes: 1
     ménage . revenu: 28934.2
     logement . code région: "'11'"
@@ -546,6 +656,14 @@
 - description: |
     Non éligible au parcours accomapgné car DPE trop élevé.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale propriétaire: oui
+    logement . adresse: '"Doubs"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
     ménage . personnes: 2
     ménage . revenu: 25000
     DPE . actuel: 4
@@ -557,6 +675,14 @@
 - description: |
     Éligible seulement au parcours accompagné car trop riche.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale propriétaire: oui
+    logement . adresse: '"Doubs"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
     ménage . personnes: 2
     ménage . revenu: 80000
     DPE . actuel: 7
@@ -568,6 +694,15 @@
 - description: |
     Éligible seulement au parcours par gestes car trop bon DPE.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale propriétaire: oui
+    logement . adresse: '"Doubs"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
+    logement . propriétaire occupant: oui
     ménage . personnes: 2
     ménage . revenu: 35000
     DPE . actuel: 2
@@ -578,6 +713,14 @@
 - description: |
     1 saut, aisé.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale propriétaire: oui
+    logement . adresse: '"Doubs"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
     ménage . personnes: 2
     ménage . revenu: 85000
     DPE . actuel: 3
@@ -590,6 +733,14 @@
 - description: |
     DPE C, revenu aisé -> 1 seul scénario MPR accompagné.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . résidence principale propriétaire: oui
+    logement . adresse: '"Doubs"'
+    logement . type: "'appartement'"
+    logement . surface: 50
+    logement . période de construction: "'au moins 15 ans'"
     ménage . personnes: 2
     ménage . revenu: 54072
     DPE . actuel: 3
@@ -603,6 +754,10 @@
 - description: |
     Aide locale Angers pour rénovation globale.
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . adresse: '"Angers"'
     ménage . personnes: 2
     ménage . revenu: 31000
     DPE . actuel: 5
@@ -623,6 +778,10 @@
 - description: |
     Aide locale Besançon
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . adresse: '"Besançon"'
     ménage . personnes: 2
     ménage . revenu: 31000
     DPE . actuel: 5
@@ -649,6 +808,10 @@
 - description: |
     Individu intermédiaire, appart neuf
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . adresse: '"Besançon"'
     vous . propriétaire . condition: oui
     ménage . personnes: 1
     ménage . revenu: 25000
@@ -669,8 +832,13 @@
 - description: |
     Couple aisé, maison secondaire
   situation:
+    parcours d'aide: "rénovation énergétique"
+    vous . propriétaire . statut: "propriétaire"
+    projet . définition: '"travaux inconnus"'
+    logement . adresse: '"Paris"'
     logement . résidence principale propriétaire: non
     logement . résidence principale locataire: non
+    logement . propriétaire occupant: non
     vous . propriétaire . condition: oui
     logement . type: "'appartement'"
     logement . surface: 47
@@ -694,6 +862,7 @@
 - gabarit: oui
   id: outre-mer-gestes
   situation:
+    parcours d'aide: "rénovation énergétique"
     logement . résidence principale propriétaire: oui
     vous . propriétaire . statut: "'propriétaire'"
     logement . propriétaire occupant: oui
