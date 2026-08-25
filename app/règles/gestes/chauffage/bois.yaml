@@ -40,13 +40,7 @@ chauffage . bois . chaudière . manuelle . Coup de pouce . montant:
       - CEE . conditions
       - CEE . projet . remplacement chaudière thermique
   rend non applicable: CEE . montant
-  variations:
-    - si:
-        une de ces conditions:
-          - ménage . revenu . classe = 'très modeste'
-          - ménage . revenu . classe = 'modeste'
-      alors: 4000 €
-    - sinon: 2500 €
+  formule: 5 * CEE . montant
 chauffage . bois . chaudière . manuelle . Coup de pouce . question: CEE . projet . remplacement chaudière thermique
 chauffage . bois . chaudière . manuelle . CEE:
   code: BAR-TH-113
@@ -69,7 +63,7 @@ chauffage . bois . chaudière . manuelle . CEE . montant:
   applicable si: CEE . conditions
   produit:
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 chauffage . bois . chaudière . manuelle . CEE . barème:
   variations:
@@ -96,13 +90,7 @@ chauffage . bois . chaudière . automatique . Coup de pouce . montant:
       - CEE . projet . remplacement chaudière thermique
       - CEE . conditions
   rend non applicable: CEE . montant
-  variations:
-    - si:
-        une de ces conditions:
-          - ménage . revenu . classe = 'très modeste'
-          - ménage . revenu . classe = 'modeste'
-      alors: 4000 €
-    - sinon: 2500 €
+  formule: 5 * CEE . montant
 chauffage . bois . chaudière . automatique . Coup de pouce . question: CEE . projet . remplacement chaudière thermique
 chauffage . bois . chaudière . automatique . CEE:
   code: BAR-TH-113
@@ -125,7 +113,7 @@ chauffage . bois . chaudière . automatique . CEE . montant:
   applicable si: CEE . conditions
   produit:
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 chauffage . bois . chaudière . automatique . CEE . barème:
   variations:
