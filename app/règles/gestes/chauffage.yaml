@@ -62,14 +62,14 @@ chauffage . chauffe-eau thermodynamique . CEE . montant:
   applicable si: CEE . conditions
   produit:
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 chauffage . chauffe-eau thermodynamique . CEE . barème:
   variations:
     - si: logement . type = 'maison'
-      alors: 15600
+      alors: 14700
     - si: logement . type = 'appartement'
-      alors: 11900
+      alors: 11800
 
 chauffage . fioul:
   titre: Aides concernant le chauffage au fioul

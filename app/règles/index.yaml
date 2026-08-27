@@ -745,8 +745,8 @@ parcours d'aide:
       - 'rénovation énergétique'
       - 'autonomie'
       - 'sécurité salubrité'
-
 parcours d'aide . rénovation énergétique:
+  valeur: 'rénovation énergétique'
   titre: Rénovation énergétique
   sous-titre: Réduire ma facture d'énergie ou améliorer le confort de mon logement
   dispositifs:
@@ -761,6 +761,7 @@ parcours d'aide . rénovation énergétique:
     - denormandie . montant
     - taxe foncière . montant
 parcours d'aide . autonomie:
+  valeur: 'autonomie'
   titre: Autonomie de la personne
   sous-titre: Adapter mon logement au vieillissement ou à une situation de handicap
   dispositifs:
@@ -774,6 +775,7 @@ parcours d'aide . autonomie:
     - apa
     - aeeh
 parcours d'aide . sécurité salubrité:
+  valeur: 'sécurité salubrité'
   titre: Sécurité, salubrité
   sous-titre: Mettre mon logement aux normes de sécurité et de salubrité
   dispositifs:

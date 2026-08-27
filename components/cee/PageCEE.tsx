@@ -56,7 +56,11 @@ export default function PageCEE({ params }: { params: { code: string } }) {
       .filter(
         (q) =>
           q !== 'CEE . projet . remplacement chaudière thermique' &&
-          q !== 'logement . adresse',
+          q !== 'logement . adresse' &&
+          q !== 'vous . propriétaire . statut' &&
+          q !== 'logement . propriétaire occupant' &&
+          q !== 'ménage . commune' &&
+          q !== "parcours d'aide",
       )
       .filter((q) => rules[q].question),
   }
