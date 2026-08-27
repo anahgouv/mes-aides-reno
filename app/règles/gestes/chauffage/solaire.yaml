@@ -73,16 +73,16 @@ chauffage . solaire . chauffe-eau solaire . CEE . montant:
   applicable si: CEE . conditions
   produit:
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 chauffage . solaire . chauffe-eau solaire . CEE . barème:
   variations:
     - si: CEE . région = 'H1'
-      alors: 21500
+      alors: 18500
     - si: CEE . région = 'H2'
-      alors: 24100
+      alors: 21000
     - si: CEE . région = 'H3'
-      alors: 27600
+      alors: 24200
 
 chauffage . solaire . solaire combiné:
   par défaut: oui
