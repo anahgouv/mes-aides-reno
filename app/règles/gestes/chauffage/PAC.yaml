@@ -362,7 +362,7 @@ chauffage . PAC . air-air . CEE . montant:
   produit:
     - barème
     - facteur correctif surface
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 chauffage . PAC . air-air . CEE . SCOP:
   question: Quelle serait le Coefficient de Performace (COP) de la Pompe à chaleur ?

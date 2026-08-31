@@ -26,7 +26,9 @@
     gestes . isolation . toitures terrasses . MPR . surface: 60
     gestes . isolation . vitres . MPR . quantité: 5
     gestes . isolation . vitres . CEE . surface: 6
+    gestes . isolation . plancher bas . CEE . surface: 6
     gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
+    gestes . chauffage . PAC . air-air . CEE . SCOP: 4
     gestes . chauffage . PAC . géo . CEE . Etas: "'entre 111 % et 169 %'"
     gestes . chauffage . bois . foyer et insert . CEE . Etas: "'entre 66 % et 72 %'"
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 72 % et 80 %'"
@@ -48,26 +50,28 @@
     gestes . chauffage . fioul . dépose cuve . MPR . montant: 1200
     gestes . ventilation . double flux . MPR . montant: 2500
     gestes . isolation . vitres . MPR . montant: 500
-    gestes . isolation . vitres . CEE . montant: 182.4
-    gestes . isolation . murs extérieurs . CEE . montant: 1088
-    gestes . isolation . murs intérieurs . CEE . montant: 1088
+    gestes . isolation . vitres . CEE . montant: 45.6
+    gestes . isolation . murs extérieurs . CEE . montant: 272
+    gestes . isolation . murs intérieurs . CEE . montant: 272
     gestes . isolation . rampants . MPR . montant: 1500
-    gestes . isolation . rampants . CEE . montant: 816
+    gestes . isolation . rampants . CEE . montant: 204
     gestes . isolation . toitures terrasses . MPR . montant: 4500
-    gestes . isolation . toitures terrasses . CEE . montant: 576
+    gestes . isolation . toitures terrasses . CEE . montant: 144
+    gestes . isolation . plancher bas . CEE . montant: 13.20
     gestes . chauffage . bois . chaudière . manuelle . Coup de pouce . montant: 413
     gestes . chauffage . bois . chaudière . manuelle . CEE . montant: 0
     gestes . chauffage . bois . chaudière . automatique . Coup de pouce . montant: 413
     gestes . chauffage . bois . chaudière . automatique . CEE . montant: 0
     gestes . chauffage . bois . foyer et insert . MPR . montant: 1250
-    gestes . chauffage . bois . foyer et insert . CEE . montant: 75.2
+    gestes . chauffage . bois . foyer et insert . CEE . montant: 18.8
     gestes . chauffage . bois . poêle . à bûches . MPR . montant: 1250
-    gestes . chauffage . bois . poêle . à bûches . CEE . montant: 188
+    gestes . chauffage . bois . poêle . à bûches . CEE . montant: 47
     gestes . chauffage . bois . poêle . à granulés . MPR . montant: 1250
-    gestes . chauffage . bois . poêle . à granulés . CEE . montant: 282.4
+    gestes . chauffage . bois . poêle . à granulés . CEE . montant: 70.60
     gestes . chauffage . PAC . air-eau . MPR . montant: 5000
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 1090.8
     gestes . chauffage . PAC . air-eau . CEE . montant: 0
+    gestes . chauffage . PAC . air-air . CEE . montant: 155.8
     gestes . chauffage . PAC . solaire . MPR . montant: 11000
     gestes . chauffage . PAC . géo . MPR . montant: 11000
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 1216.80
@@ -97,6 +101,7 @@
     logement . surface: 110
     logement . période de construction: "'au moins 15 ans'"
     gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
+    gestes . chauffage . PAC . air-air . CEE . SCOP: 3
     gestes . chauffage . PAC . géo . CEE . Etas: "'entre 111 % et 169 %'"
     gestes . isolation . murs extérieurs . CEE . surface: 85
     gestes . isolation . murs intérieurs . CEE . surface: 85
@@ -104,6 +109,7 @@
     gestes . isolation . toitures terrasses . MPR . surface: 60
     gestes . isolation . vitres . MPR . quantité: 5
     gestes . isolation . vitres . CEE . surface: 6
+    gestes . isolation . plancher bas . CEE . surface: 6
     gestes . chauffage . bois . foyer et insert . CEE . Etas: "'entre 72 % et 80 %'"
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 66 % et 72 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
@@ -120,28 +126,30 @@
     gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 242
     gestes . chauffage . solaire . solaire combiné . CEE . montant: 0
     gestes . chauffage . solaire . partie thermique PVT eau . MPR . montant: 1000
-    gestes . chauffage . solaire . partie thermique PVT eau . CEE . montant: 167
+    gestes . chauffage . solaire . partie thermique PVT eau . CEE . montant: 20.90
     gestes . chauffage . chauffe-eau thermodynamique . MPR . montant: 400
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 14.70
     gestes . chauffage . fioul . dépose cuve . MPR . montant: 400
     gestes . ventilation . double flux . MPR . montant: 1500
     gestes . isolation . vitres . MPR . montant: 200
-    gestes . isolation . vitres . CEE . montant: 148.8
-    gestes . isolation . murs extérieurs . CEE . montant: 884
-    gestes . isolation . murs intérieurs . CEE . montant: 884
+    gestes . isolation . vitres . CEE . montant: 18.6
+    gestes . isolation . murs extérieurs . CEE . montant: 110.5
+    gestes . isolation . murs intérieurs . CEE . montant: 110.5
     gestes . isolation . rampants . MPR . montant: 900
-    gestes . isolation . rampants . CEE . montant: 672
+    gestes . isolation . rampants . CEE . montant: 84
     gestes . isolation . toitures terrasses . MPR . montant: 2400
+    gestes . isolation . plancher bas . CEE . montant: 5.34
     gestes . chauffage . bois . chaudière . manuelle . Coup de pouce . montant: 169
     gestes . chauffage . bois . chaudière . automatique . Coup de pouce . montant: 169
     gestes . chauffage . bois . foyer et insert . MPR . montant: 500
-    gestes . chauffage . bois . foyer et insert . CEE . montant: 154.4
+    gestes . chauffage . bois . foyer et insert . CEE . montant: 19.3
     gestes . chauffage . bois . poêle . à bûches . MPR . montant: 500
-    gestes . chauffage . bois . poêle . à bûches . CEE . montant: 61.6
+    gestes . chauffage . bois . poêle . à bûches . CEE . montant: 7.7
     gestes . chauffage . bois . poêle . à granulés . MPR . montant: 750
-    gestes . chauffage . bois . poêle . à granulés . CEE . montant: 231.2
+    gestes . chauffage . bois . poêle . à granulés . CEE . montant: 28.90
     gestes . chauffage . PAC . air-eau . MPR . montant: 3000
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 454.5
+    gestes . chauffage . PAC . air-air . CEE . montant: 0
     gestes . chauffage . PAC . solaire . MPR . montant: 6000
     gestes . chauffage . PAC . géo . MPR . montant: 6000
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 507
@@ -170,6 +178,7 @@
     logement . surface: 65
     logement . période de construction: "'au moins 15 ans'"
     gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
+    gestes . chauffage . PAC . air-air . CEE . SCOP: 5
     gestes . chauffage . PAC . géo . CEE . Etas: "'entre 111 % et 169 %'"
     gestes . isolation . murs extérieurs . CEE . surface: 85
     gestes . isolation . murs intérieurs . CEE . surface: 85
@@ -177,6 +186,7 @@
     gestes . isolation . toitures terrasses . MPR . surface: 60
     gestes . isolation . vitres . MPR . quantité: 5
     gestes . isolation . vitres . CEE . surface: 6
+    gestes . isolation . plancher bas . CEE . surface: 6
     gestes . chauffage . bois . foyer et insert . CEE . Etas: "'entre 66 % et 72 %'"
     gestes . chauffage . bois . poêle . à bûches . CEE . Etas: "'entre 72 % et 80 %'"
     gestes . chauffage . bois . poêle . à granulés . CEE . Etas: "'supérieur à 80 %'"
@@ -191,28 +201,30 @@
     gestes . chauffage . solaire . solaire combiné . MPR . montant: 8000
     gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 201
     gestes . chauffage . solaire . partie thermique PVT eau . MPR . montant: 2000
-    gestes . chauffage . solaire . partie thermique PVT eau . CEE . montant: 167
+    gestes . chauffage . solaire . partie thermique PVT eau . CEE . montant: 20.90
     gestes . chauffage . chauffe-eau thermodynamique . MPR . montant: 800
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 11.8
     gestes . chauffage . fioul . dépose cuve . MPR . montant: 800
     gestes . ventilation . double flux . MPR . montant: 2000
     gestes . isolation . vitres . MPR . montant: 400
-    gestes . isolation . vitres . CEE . montant: 100.8
-    gestes . isolation . murs extérieurs . CEE . montant: 598.4
-    gestes . isolation . murs intérieurs . CEE . montant: 598.4
+    gestes . isolation . vitres . CEE . montant: 12.6
+    gestes . isolation . murs extérieurs . CEE . montant: 74.8
+    gestes . isolation . murs intérieurs . CEE . montant: 74.8
     gestes . isolation . rampants . MPR . montant: 1200
-    gestes . isolation . rampants . CEE . montant: 432
+    gestes . isolation . rampants . CEE . montant: 54
     gestes . isolation . toitures terrasses . MPR . montant: 3600
+    gestes . isolation . plancher bas . CEE . montant: 3.54
     gestes . chauffage . bois . chaudière . manuelle . Coup de pouce . montant: 131.5
     gestes . chauffage . bois . chaudière . automatique . Coup de pouce . montant: 131.5
     gestes . chauffage . bois . foyer et insert . MPR . montant: 750
-    gestes . chauffage . bois . foyer et insert . CEE . montant: 40.8
+    gestes . chauffage . bois . foyer et insert . CEE . montant: 5.10
     gestes . chauffage . bois . poêle . à bûches . MPR . montant: 1000
-    gestes . chauffage . bois . poêle . à bûches . CEE . montant: 102.4
+    gestes . chauffage . bois . poêle . à bûches . CEE . montant: 12.8
     gestes . chauffage . bois . poêle . à granulés . MPR . montant: 1000
-    gestes . chauffage . bois . poêle . à granulés . CEE . montant: 153.6
+    gestes . chauffage . bois . poêle . à granulés . CEE . montant: 19.2
     gestes . chauffage . PAC . air-eau . MPR . montant: 4000
     gestes . chauffage . PAC . air-eau . Coup de pouce . montant: 170.45
+    gestes . chauffage . PAC . air-air . CEE . montant: 11.6
     gestes . chauffage . PAC . solaire . MPR . montant: 9000
     gestes . chauffage . PAC . géo . MPR . montant: 9000
     gestes . chauffage . PAC . géo . Coup de pouce . montant: 177.45
@@ -338,7 +350,7 @@
     gestes . chauffage . solaire . solaire combiné . CEE . montant: 269.6
     gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 29.40
-    gestes . ventilation . double flux . CEE . montant: 336
+    gestes . ventilation . double flux . CEE . montant: 84
     gestes . chauffage . bois . chaudière . manuelle . Coup de pouce . montant: 0
     gestes . chauffage . bois . chaudière . manuelle . CEE . montant: 82.6
     gestes . chauffage . bois . chaudière . automatique . Coup de pouce . montant: 0
@@ -389,7 +401,7 @@
     gestes . chauffage . solaire . solaire combiné . CEE . montant: 121
     gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 14.70
-    gestes . ventilation . double flux . CEE . montant: 302.7
+    gestes . ventilation . double flux . CEE . montant: 37.84
     gestes . chauffage . bois . chaudière . manuelle . Coup de pouce . montant: 0
     gestes . chauffage . bois . chaudière . manuelle . CEE . montant: 33.8
     gestes . chauffage . bois . chaudière . automatique . Coup de pouce . montant: 0
@@ -442,7 +454,7 @@
     gestes . chauffage . solaire . solaire combiné . CEE . montant: 201
     gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 23.6
-    gestes . ventilation . double flux . CEE . montant: 103.7
+    gestes . ventilation . double flux . CEE . montant: 25.92
     gestes . chauffage . bois . chaudière . manuelle . Coup de pouce . montant: 0
     gestes . chauffage . bois . chaudière . manuelle . CEE . montant: 52.6
     gestes . chauffage . bois . chaudière . automatique . Coup de pouce . montant: 0

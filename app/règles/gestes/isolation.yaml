@@ -68,7 +68,7 @@ isolation . vitres . CEE . montant:
   produit:
     - barème
     - surface
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 isolation . vitres . CEE . barème:
   variations:
@@ -127,7 +127,7 @@ isolation . murs extérieurs . CEE . montant:
   produit:
     - CEE . surface
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 isolation . murs extérieurs . CEE . barème:
   variations:
@@ -164,7 +164,7 @@ isolation . murs intérieurs . CEE . montant:
   produit:
     - CEE . surface
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 isolation . murs intérieurs . CEE . barème:
   variations:
@@ -225,7 +225,7 @@ isolation . rampants . CEE . montant:
   produit:
     - MPR . surface
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 isolation . rampants . CEE . barème:
   variations:
@@ -278,7 +278,7 @@ isolation . toitures terrasses . CEE . montant:
   produit:
     - MPR . surface
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 isolation . toitures terrasses . CEE . barème:
   variations:
@@ -307,7 +307,7 @@ isolation . plancher bas . CEE . montant:
   produit:
     - barème
     - surface
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 isolation . plancher bas . CEE . question:
   type: liste

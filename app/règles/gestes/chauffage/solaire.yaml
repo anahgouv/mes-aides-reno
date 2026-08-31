@@ -192,5 +192,5 @@ chauffage . solaire . partie thermique PVT eau . CEE . montant:
   applicable si: CEE . conditions
   produit:
     - 20900
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €

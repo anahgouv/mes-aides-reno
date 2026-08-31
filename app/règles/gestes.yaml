@@ -110,7 +110,7 @@ ventilation . double flux . CEE . montant:
   produit:
     - facteur correctif région
     - facteur correctif surface
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 ventilation . double flux . CEE . question:
   type: liste

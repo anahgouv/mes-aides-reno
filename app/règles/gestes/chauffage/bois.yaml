@@ -205,7 +205,7 @@ chauffage . bois . foyer et insert . CEE . montant:
   applicable si: CEE . conditions
   produit:
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 chauffage . bois . foyer et insert . CEE . barème:
   variations:
@@ -309,7 +309,7 @@ chauffage . bois . poêle . à bûches . CEE . montant:
   applicable si: CEE . conditions
   produit:
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 chauffage . bois . poêle . à bûches . CEE . barème:
   variations:
@@ -406,7 +406,7 @@ chauffage . bois . poêle . à granulés . CEE . montant:
   applicable si: CEE . conditions
   produit:
     - barème
-    - CEE . prix kWh Cumac
+    - CEE . prix kWh Cumac profil prix
   unité: €
 chauffage . bois . poêle . à granulés . CEE . barème:
   variations:
