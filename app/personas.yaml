@@ -40,7 +40,8 @@
     gestes . recommandés . audit . MPR . montant: 500
     gestes . chauffage . solaire . chauffe-eau solaire . MPR . montant: 4000
     gestes . chauffage . solaire . solaire combiné . MPR . montant: 10000
-    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
+    gestes . chauffage . solaire . solaire combiné . CEE . montant: 0
+    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 539.2
     gestes . chauffage . solaire . partie thermique PVT eau . MPR . montant: 2500
     gestes . chauffage . chauffe-eau thermodynamique . MPR . montant: 1200
     gestes . chauffage . chauffe-eau thermodynamique . CEE . montant: 29.40
@@ -116,7 +117,7 @@
     gestes . chauffage . solaire . chauffe-eau solaire . MPR . montant: 2000
     gestes . chauffage . solaire . chauffe-eau solaire . CEE . montant: 21
     gestes . chauffage . solaire . solaire combiné . MPR . montant: 4000
-    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
+    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 242
     gestes . chauffage . solaire . solaire combiné . CEE . montant: 0
     gestes . chauffage . solaire . partie thermique PVT eau . MPR . montant: 1000
     gestes . chauffage . solaire . partie thermique PVT eau . CEE . montant: 167
@@ -188,7 +189,7 @@
     gestes . chauffage . solaire . chauffe-eau solaire . MPR . montant: 3000
     gestes . chauffage . solaire . chauffe-eau solaire . CEE . montant: 24.2
     gestes . chauffage . solaire . solaire combiné . MPR . montant: 8000
-    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 0
+    gestes . chauffage . solaire . solaire combiné . Coup de pouce . montant: 201
     gestes . chauffage . solaire . partie thermique PVT eau . MPR . montant: 2000
     gestes . chauffage . solaire . partie thermique PVT eau . CEE . montant: 167
     gestes . chauffage . chauffe-eau thermodynamique . MPR . montant: 800
