@@ -287,7 +287,8 @@ const BlocAideMPR = ({ infoMPR, engine, situation, isMobile }) => (
 
 const BlocAideCoupDePouce = ({ engine, situation, dottedName, isMobile }) => {
   const remplacementChaudiere =
-    rules['CEE . projet . remplacement chaudière thermique'].titre
+    rules['CEE . projet . remplacement chaudière thermique'].titre;
+  const coupDePouceInfo = rules[dottedName + ' . Coup de pouce']?.precisionInfo;
 
   return (
     <BlocAide display="geste" isMobile={isMobile}>
@@ -305,7 +306,8 @@ const BlocAideCoupDePouce = ({ engine, situation, dottedName, isMobile }) => {
       <div className="aide-details">
         <div className="details">
           <span className="aide-details">
-            Précision: Seulement si {remplacementChaudiere}
+            Précision: Seulement si {remplacementChaudiere}.
+            {coupDePouceInfo && <> {coupDePouceInfo}</>}
           </span>
         </div>
       </div>

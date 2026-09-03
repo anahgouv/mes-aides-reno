@@ -113,6 +113,7 @@ chauffage . solaire . solaire combiné . MPR . montant:
       alors: 4000 €
     - sinon: 0 €
 chauffage . solaire . solaire combiné . Coup de pouce:
+  precisionInfo:  Installation d'au moins 8 m² de panneaux
 chauffage . solaire . solaire combiné . Coup de pouce . montant:
   applicable si:
     toutes ces conditions:
