@@ -104,9 +104,10 @@ export const PrimeBadge = ({ engine, dottedName, situation, montantSeul }) => {
         <>A compléter</>
       ) : dottedName.includes('locavantage') ? (
         <>Réduction d'impôt de {montantTotal}</>
-      ) : (!eligibleMPRG && !hasCoupDePouce && isExactTotal && montantTotal) ||
-        dottedName.endsWith('CEE') ? (
-        // On a le droit qu'au CEE, si l'aide est à 0, ça veut dire qu'elle n'existe pas
+      ) : (!eligibleMPRG && isExactTotal && montantTotal) ||
+        dottedName.endsWith('CEE') ||
+        dottedName.endsWith('Coup de pouce') ? (
+        // On a le droit qu'au CEE ou Coup de pouce, si l'aide est à 0, ça veut dire qu'elle n'existe pas
         <>
           {!montantSeul && 'Prime indicative de'} {montantTotal}&nbsp;{' '}
           <Tooltip
