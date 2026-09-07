@@ -4,11 +4,16 @@ prioritaires:
   - logement . propriétaire occupant
   - logement . résidence principale propriétaire
   - logement . résidence principale locataire
+  - logement . type
   - logement . période de construction
   - logement . commune
+  - logement . surface
   - ménage . commune
   - ménage . personnes
   - ménage . revenu
+  - gestes . chauffage . PAC . air-eau . CEE . Etas
+  - gestes . chauffage . PAC . géo . CEE . Etas
+  - gestes . chauffage . PAC . solaire . CEE . Etas
   # Le reste est non-linéaire, en fonction du choix
 non prioritaires:
   -
