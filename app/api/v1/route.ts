@@ -19,7 +19,11 @@ async function apiResponse(method: string, request: Request) {
   //   : null
 
   try {
-    logRequest(token, params['fields'], isTest)
+    // Le log Matomo ne doit jamais faire échouer l'appel : sans catch, le rejet
+    // de cette promesse non attendue arrête le process Node.
+    logRequest(token, params['fields'], isTest).catch((error) =>
+      console.error('Log Matomo impossible:', error.message),
+    )
 
     // Pour l'instant on ne contrôle pas les tokens le temps que la transition se fasse
     // if (!token && !isTest) {
