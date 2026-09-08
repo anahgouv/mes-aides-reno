@@ -5,9 +5,9 @@ import {
 import rules from '@/app/règles/rules'
 import Publicodes, { formatValue } from 'publicodes'
 import { useAides } from '@/components/ampleur/useAides'
-import enrichSituation, {
-  getCommune,
-} from '@/components/personas/enrichSituation'
+import enrichSituationServer, {
+  getCommuneServer,
+} from '@/components/personas/enrichSituationServer'
 
 const engine = new Publicodes(rules)
 async function apiResponse(method: string, request: Request) {
@@ -43,7 +43,7 @@ async function apiResponse(method: string, request: Request) {
     rawSituation = await handleCommuneData(rawSituation, 'logement')
     // De même, on récupère automatiquement l'éligibilité de la commune à Denormandie et exonération taxe foncière
     // Pour ne pas demander ses variables lors de l'appel API
-    const situation = await enrichSituation(rawSituation)
+    const situation = enrichSituationServer(rawSituation)
 
     let fields = params['fields'].split(',')
     const fullEvaluation = fields.includes('evaluation')
@@ -185,7 +185,7 @@ export async function handleCommuneData(rawSituation, type) {
       )
     }
     // Récupèrer les données de la commune
-    const commune = await getCommune(rawSituation, type + ' . commune')
+    const commune = await getCommuneServer(rawSituation, type + ' . commune')
 
     // Vérifier si le code INSEE est valide
     if (rawSituation[type + ' . commune'] && !commune) {
