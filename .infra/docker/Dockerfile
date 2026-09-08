@@ -103,8 +103,10 @@ ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
 # Health check
+# --noproxy : le conteneur définit http_proxy ; sans cela curl demanderait au
+# proxy de joindre « localhost », c'est-à-dire le sien, et le check échouerait.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-    CMD curl -f http://localhost:3000/api/health || exit 1
+    CMD curl -f --noproxy '*' http://localhost:3000/api/health || exit 1
 
 # Note: Don't expose ports here, Compose will handle that for us
 
