@@ -30,6 +30,7 @@
     - |
       DOCKER_BUILDKIT=1 docker build \
         --build-arg NEXT_PUBLIC_COMMIT_ID="${CI_COMMIT_SHA}" \
+        --build-arg NEXT_PUBLIC_PACKAGE_VERSION="${PACKAGE_VERSION}" \
         --build-arg NEXT_PUBLIC_MATOMO_URL="${NEXT_PUBLIC_MATOMO_URL}" \
         --build-arg NEXT_PUBLIC_MATOMO_SITE_ID="${NEXT_PUBLIC_MATOMO_SITE_ID}" \
         --build-arg NEXT_PUBLIC_MARDATA_URL="${NEXT_PUBLIC_MARDATA_URL}" \

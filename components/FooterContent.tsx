@@ -66,7 +66,8 @@ export default async function FooterContent() {
               target="_blank"
             >
               licence MIT
-            </a>{' '}
+            </a>
+            {` V ${process.env.NEXT_PUBLIC_PACKAGE_VERSION}`}
           </>
         }
         //contentDescription={}
