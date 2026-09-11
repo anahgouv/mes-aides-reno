@@ -1,6 +1,7 @@
 declare namespace NodeJS {
   interface ProcessEnv {
     NEXT_PUBLIC_COMMIT_ID: string
+    NEXT_PUBLIC_PACKAGE_VERSION: string
     NEXT_PUBLIC_APP_BASE_URL: string
     NEXT_PUBLIC_MATOMO_URL: string
     NEXT_PUBLIC_MATOMO_SITE_ID: string
