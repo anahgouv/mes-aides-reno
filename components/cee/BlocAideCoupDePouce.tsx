@@ -66,9 +66,9 @@ export const BlocAideCoupDePouce = ({
       <div className="aide-details">
         {infoCoupDePouce.questions
           .slice(0, lastQuestionAnswered + 1)
-          .map((question, idx) => (
+          .map((question) => (
             <GesteQuestion
-              key={idx}
+              key={question}
               {...{
                 rules,
                 question,
@@ -80,6 +80,7 @@ export const BlocAideCoupDePouce = ({
           ))}
         {currentQuestion && (
           <GesteQuestion
+            key={currentQuestion}
             {...{
               rules,
               question: currentQuestion,

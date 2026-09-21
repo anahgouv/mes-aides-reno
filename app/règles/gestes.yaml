@@ -130,7 +130,6 @@ ventilation . double flux . CEE . type de ventilation . modulée:
   valeur: "'modulée'"
   titre: 'Modulée'
 ventilation . double flux . CEE . facteur correctif région:
-  par défaut: 0
   variations:
     - si: type de ventilation = 'autoréglable'
       alors: facteur correctif autoréglable

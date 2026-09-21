@@ -20,23 +20,44 @@ export default function GesteQuestion({
   onChangeEvent,
   autoFocus,
 }) {
-  const currentQuestion = rules[question]
-  if (!currentQuestion) return null
+  const currentQuestion = rules[question];
+  if (!currentQuestion) return null;
   const evaluation =
-    currentQuestion && engine.setSituation(situation).evaluate(question)
-  let currentValue = situation[question]
-  const onChange = (e) => {
-    const value = e.target.value
-    onChangeEvent && onChangeEvent(value)
+    currentQuestion && engine.setSituation(situation).evaluate(question);
+
+  const [currentValue, setCurrentValue] = useState(
+    situation[question] == null ? undefined : situation[question],
+  );
+
+  const commitValue = (value) => {
+    onChangeEvent && onChangeEvent(value);
     const encodedSituation = encodeSituation(
       {
         ...situation,
-        [question]: value == undefined || value == '' ? undefined : value,
+        [question]: value === undefined || value === '' ? undefined : value,
       },
       false,
       answeredQuestions,
-    )
-    setSearchParams(encodedSituation, 'push', false)
+    );
+
+    setSearchParams(encodedSituation, 'push', false);
+  }
+  const onChoiceChange = (e) => {
+    const value = e.target.value;
+    setCurrentValue(value);
+    commitValue(value);
+  }
+
+  const onInputChange = (e) => {
+    const value = e.target.value;
+
+    // On modifie uniquement la valeur affichée
+    setCurrentValue(value);
+  }
+
+  const onInputBlur = () => {
+    // On valide la valeur uniquement lorsque l'utilisateur quitte le champ
+    commitValue(currentValue);
   }
 
   return (
@@ -46,7 +67,9 @@ export default function GesteQuestion({
           currentQuestion,
           currentValue,
           question,
-          onChange,
+          onInputChange,
+          onInputBlur,
+          onChoiceChange,
           rules,
           engine,
           situation,
@@ -63,7 +86,9 @@ const InputComponent = ({
   currentQuestion,
   currentValue,
   question,
-  onChange,
+  onInputChange,
+  onInputBlur,
+  onChoiceChange,
   rules,
   engine,
   situation,
@@ -82,7 +107,7 @@ const InputComponent = ({
           nativeInputProps: {
             value: 'oui',
             checked: currentValue === 'oui',
-            onChange: onChange,
+            onChange: onChoiceChange,
           },
         },
         {
@@ -90,7 +115,7 @@ const InputComponent = ({
           nativeInputProps: {
             value: 'non',
             checked: currentValue === 'non',
-            onChange: onChange,
+            onChange: onChoiceChange,
           },
         },
       ]}
@@ -102,7 +127,7 @@ const InputComponent = ({
     <Select
       label={currentQuestion.question}
       nativeSelectProps={{
-        onChange: onChange,
+        onChange: onChoiceChange,
         value: currentValue == null ? '' : currentValue,
       }}
       state={currentValue !== undefined ? 'success' : 'default'}
@@ -158,7 +183,7 @@ const InputComponent = ({
       engine={engine}
       situation={situation}
       value={currentValue == null ? '' : currentValue}
-      onChange={onChange}
+      onChange={onChoiceChange}
     />
   ) : question === 'projet . DPE visé' ? (
     <TargetDPETabs
@@ -207,7 +232,8 @@ const InputComponent = ({
         type: 'number',
         min: 1,
         name: question,
-        onChange: onChange,
+        onChange: onInputChange,
+        onBlur: onInputBlur,
         value: currentValue == null ? '' : currentValue,
       }}
       addon={

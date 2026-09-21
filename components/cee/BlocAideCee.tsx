@@ -85,9 +85,9 @@ export const BlocAideCEE = ({
           Ce montant vous est donné à titre indicatif, il vous appartient de
           mettre en concurrence les offres CEE des fournisseurs d'énergie.
         </Highlight>
-        {infoCEE.questions?.map((question, idx) => (
+        {infoCEE.questions?.map((question) => (
           <GesteQuestion
-            key={idx}
+            key={question}
             {...{
               rules,
               question,
