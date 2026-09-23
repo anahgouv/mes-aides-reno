@@ -1,7 +1,6 @@
 import { Loader } from '@/app/trouver-conseiller-france-renov/UI'
 import { useEffect, useState } from 'react'
 import { useDebounce } from 'use-debounce'
-import { getCommune } from './personas/enrichSituation'
 import Input from '@codegouvfr/react-dsfr/Input'
 
 function onlyNumbers(str) {
@@ -16,20 +15,21 @@ export default function CommuneSearch({
   empty = false,
   autoFocus = true,
 }) {
-  const [immediateInput, setInput] = useState(
-    !empty
-      ? situation?.[type + ' . nom']
-        ? (
-            situation?.[type + ' . nom'] +
-            ' ' +
-            situation?.[type.split('.')[0] + '. code département']
-          ).replaceAll('"', '')
-        : ''
-      : '',
-  )
-
+  const communeName = situation?.[type + ' . nom']
+  const departmentCode = situation?.[type.split('.')[0] + '. code département']
+  const initialValue =
+    !empty && communeName
+      ? `${communeName} ${departmentCode}`.replaceAll('"', '')
+      : ''
+  const [immediateInput, setInput] = useState(initialValue)
   const [input] = useDebounce(immediateInput, 300)
-  const [clicked, setClicked] = useState(Boolean(!empty && situation?.[type]))
+  const isAddressValidated = Boolean(!empty && situation?.[type])
+
+  const [clicked, setClicked] = useState(isAddressValidated)
+  // Valeur qui a déjà été validée par l'utilisateur
+  const [validatedInput, setValidatedInput] = useState(
+    isAddressValidated ? initialValue : null,
+  )
 
   const validInput = input && input.length >= 3
   const [error, setError] = useState('')
@@ -39,6 +39,10 @@ export default function CommuneSearch({
   useEffect(() => {
     setError('')
     if (!validInput) return
+
+    // Ne pas relancer la recherche pour une adresse déjà validée
+    if (validatedInput === input) return
+
     if (onlyNumbers(input) && input.length !== 5) return
     const asyncFetch = async () => {
       setResults(null)
@@ -54,7 +58,7 @@ export default function CommuneSearch({
       )
       const json = await request.json()
 
-      if (json.length == 0) {
+      if (json.length === 0) {
         setError("Aucune commune n'a été trouvée")
       } else {
         const enrichedResults = await Promise.all(
@@ -69,7 +73,8 @@ export default function CommuneSearch({
     }
 
     asyncFetch()
-  }, [input, validInput])
+  }, [input, validInput, validatedInput])
+
   return (
     <>
       <Input
@@ -79,14 +84,18 @@ export default function CommuneSearch({
           onChange: (e) => {
             setClicked(false)
             setInput(e.target.value)
+            setValidatedInput(null)
+            setResults(null)
           },
           required: true,
           autoFocus,
           placeholder: 'Commune ou code postal',
         }}
-        state={error != '' ? 'error' : clicked && input ? 'success' : undefined}
+        state={
+          error !== '' ? 'error' : clicked && input ? 'success' : undefined
+        }
         stateRelatedMessage={
-          clicked && input && error == ''
+          clicked && input && error === ''
             ? 'Adresse validée'
             : error
               ? error
@@ -102,22 +111,22 @@ export default function CommuneSearch({
         <div>
           <p className="fr-my-3v">Sélectionnez une ville :</p>
           <ul>
-            {results.map((result, i) => {
-              return (
-                <li key={i}>
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault()
-                      setChoice(result)
-                      setInput(`${result.nom} ${result.codeDepartement}`)
-                      setClicked(true)
-                    }}
-                  >
-                    {result.nom}&nbsp;<small>{result.codesPostaux[0]}</small>
-                  </button>
-                </li>
-              )
-            })}
+            {results.map((result, i) => (
+              <li key={i}>
+                <button
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setChoice(result)
+                    const value = `${result.nom} ${result.codeDepartement}`
+                    setInput(value)
+                    setClicked(true)
+                    setValidatedInput(value)
+                  }}
+                >
+                  {result.nom}&nbsp;<small>{result.codesPostaux[0]}</small>
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
       )}
