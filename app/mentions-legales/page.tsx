@@ -32,9 +32,7 @@ export default function MentionsLegales() {
           <br /> Téléphone : 0806 70 38 03
         </p>
         <h2>Directeur de la publication</h2>
-        <p>
-          Grégoire Frèrejacques, directeur général par intérim de l’Anah.
-        </p>
+        <p>Pierre Cunéo, directeur général de l’Anah.</p>
         <h2>Hébergement de la plateforme</h2>
         <p>
           Orange Business Services - Direction EOLAS
