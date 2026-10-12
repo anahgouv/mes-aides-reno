@@ -88,7 +88,7 @@ async function apiResponse(method: string, request: Request) {
               decodeDottedName(field.replace(/\.MPR\.montant|\.montant/g, ''))
             ]
           acc[field] = {
-            label: baseRule['titre'] ? baseRule['titre'] : baseRule['marque'],
+            label:  baseRule?.['titre'] || baseRule?.['marque'] || '',
             rawValue: evaluation.nodeValue,
             formattedValue: formatValue(evaluation),
             taux: getTaux(field, situation, engine),
@@ -99,23 +99,13 @@ async function apiResponse(method: string, request: Request) {
             field.startsWith('gestes') &&
             !(field.includes('MPR') || field.includes('CEE'))
           ) {
+            const fieldKey = decodeDottedName(field)
             // On détaille dans une variable le calcul (MPR+(CP ou CEE))
-            acc[field]['details'] = rules[decodeDottedName(field)]['somme'].map(
-              (subAide) => {
-                const subEvaluation = engine.evaluate(
-                  decodeDottedName(field).replace('montant', subAide),
-                )
-                return {
-                  [subAide.replace(' . montant', '')]: {
-                    label: rules[subAide.replace(' . montant', '')]['marque'],
-                    rawValue: subEvaluation.nodeValue,
-                    formattedValue: formatValue(subEvaluation),
-                    missingVariables: Object.keys(
-                      subEvaluation.missingVariables,
-                    ),
-                  },
-                }
-              },
+            acc[field]['details'] = getRuleDetails(
+              fieldKey,
+              rules,
+              engine,
+              situation,
             )
           }
 
@@ -132,6 +122,31 @@ async function apiResponse(method: string, request: Request) {
   }
 }
 
+function getRuleDetails(
+  fieldKey: string,
+  rules: any,
+  engine: Publicodes,
+  situation: any,
+) {
+  const items: string[] = rules[fieldKey]?.somme ?? []
+
+  return items.map((target ) => {
+
+    let targetFieldKey = fieldKey.replace('montant', target)
+    const evaluation = engine .setSituation(situation) .evaluate(targetFieldKey)
+    const key = target.replace(' . montant', '')
+    const subRule = rules[key]
+
+    return {
+      [key]: {
+        label: subRule?.marque ?? subRule?.titre ?? '',
+        rawValue: evaluation.nodeValue,
+        formattedValue: formatValue(evaluation),
+        missingVariables: Object.keys(evaluation.missingVariables ?? {}),
+      },
+    }
+  })
+}
 export async function GET(request: Request) {
   return apiResponse('GET', request)
 }

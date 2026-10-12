@@ -10,9 +10,6 @@ import {
   encodeSituation,
 } from '@/components/publicodes/situationUtils'
 import Publicodes from 'publicodes'
-import { omit } from '@/components/utils'
-import iconDocumentation from '@/public/documentation.svg'
-import Image from 'next/image'
 import { Loader } from '@/components/UI'
 import Button from '@codegouvfr/react-dsfr/Button'
 import Select from '@codegouvfr/react-dsfr/Select'
@@ -23,14 +20,14 @@ export default function Endpoint({ type }) {
   const [result, setResult] = useState('')
   const [showLoader, setShowLoader] = useState(false)
   const [yaml, setYaml] = useState(stringify(example[type]))
-  const [geste, setGeste] = useState('gestes . chauffage . PAC . air-eau')
-  const engine = new Publicodes(rules)
+  const [currentGeste, setCurrentGeste] = useState('gestes . chauffage . PAC . air-eau')
+  const engine = useMemo(() => new Publicodes(rules), [])
 
   const ruleToEvaluate = {
     eligibilite: 'eligibilite',
-    geste: `${geste} . montant`,
-    MPR: `${geste} . MPR . montant`,
-    CEE: `${geste} . CEE . montant`,
+    geste: `${currentGeste} . montant`,
+    MPR: `${currentGeste} . MPR . montant`,
+    CEE: `${currentGeste} . CEE . montant`,
     copropriete: 'copropriété . montant',
     'category-mpr': 'ménage . revenu . classe',
     mpra: 'MPR . accompagnée . montant',
@@ -57,7 +54,7 @@ export default function Endpoint({ type }) {
       )
       .map((item) => {
         const rule = item.replace(` . ${type}`, '').replace(' . montant', '')
-        const name = rule.split(' . ').slice(-1)[0]
+        const name = rule.replace(/^gestes \. /, '')
         const titre = rules[rule]?.titre || name
         return {
           valeur: rule,
@@ -100,32 +97,33 @@ export default function Endpoint({ type }) {
     setResult(JSON.stringify(await response.json(), null, '\t'))
   }
 
-  const updateYamlForGeste = (yaml, newGeste) => {
-    const parsedYaml = yaml.split('\n').reduce((acc, line) => {
-      const [key, value] = line.split(':')
-      if (key && value)
-        acc[key.trim()] = value.trim().replace(/^["\s]+|["\s]+$/g, '')
-      return acc
-    }, {})
+  const updateYamlForGeste = (newGeste: string) => {
+    const updatedYaml = parse(stringify(example[type])) || {}
 
-    const updatedYaml = omit([geste], parsedYaml)
+    Object.keys(updatedYaml).forEach((key) => {
+      if (key.startsWith('gestes .') && key !== newGeste && !key.startsWith(`${newGeste} .`)) {
+        delete updatedYaml[key]
+      }
+    })
+
     updatedYaml[newGeste] = 'oui'
-    const missingVariable = engine
-      .setSituation(updatedYaml)
-      .evaluate(ruleToEvaluate[type].replace(geste, newGeste)).missingVariables
-    Object.keys(missingVariable).map((missingVariable) => {
-      return (updatedYaml[missingVariable] =
-        engine.evaluate(missingVariable).nodeValue)
+    engine.setSituation(updatedYaml)
+    const rule = ruleToEvaluate[type].replace(currentGeste, newGeste)
+    const { missingVariables } = engine.evaluate(rule)
+
+    Object.keys(missingVariables).forEach((variable) => {
+      const value = engine.evaluate(variable).nodeValue
+      updatedYaml[variable] = value === true ? 'oui' : value === false ? 'non' : value
     })
 
     return stringify(updatedYaml)
   }
 
-  const changeGeste = (e) => {
-    const newGeste = e.target.value
-    const updatedYaml = updateYamlForGeste(yaml, newGeste)
-    setGeste(newGeste)
-    setYaml(updatedYaml)
+  const changeGeste = (newGeste: string) => {
+    const newYaml = updateYamlForGeste(newGeste)
+
+    setCurrentGeste(newGeste)
+    setYaml(newYaml)
   }
 
   const documentationUrl =
@@ -188,7 +186,7 @@ export default function Endpoint({ type }) {
           label="Geste :"
           nativeSelectProps={{
             onChange: (e) => changeGeste(e.target.value),
-            value: geste,
+            value: currentGeste,
           }}
         >
           {distinctRules.map((item, index) => (

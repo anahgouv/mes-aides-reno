@@ -24,8 +24,7 @@ logement . taxe foncière:
     La taxe foncière varie en fonction de chaque commune et de chaque logement, et est réévaluée chaque année. 
 
     Nous proposons par défaut des [chiffres moyens de 2023](https://www.ouest-france.fr/economie/impots-fiscalite/impots/votre-taxe-fonciere-est-elle-plus-elevee-que-la-moyenne-des-francais-3e1b4422-2a39-11ef-94e8-820b9e9c1d0c) différenciés pour les maisons et appartements.
-  par défaut:
-    variations:
+  variations:
       - si: logement . type = 'appartement'
         alors: 811 €/an
       - sinon: 1019 €/an

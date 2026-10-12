@@ -28,26 +28,54 @@ MPR:
   logement . résidence principale propriétaire: oui
   logement . période de construction: "'au moins 15 ans'"
   ménage . personnes: 2
-  logement . commune: "'75056'"
+  logement . commune: "'97101'"
   ménage . revenu: 42058
   gestes . chauffage . PAC . air-eau: oui
+  gestes . isolation . toitures terrasses . MPR . surface: 1
+  gestes . isolation . vitres . MPR . quantité: 1
+  gestes . isolation . rampants . MPR . surface: 1
+  gestes . isolation . surtoiture ventilée . MPR . surface: 1
+  gestes . isolation . surtoiture ventilée . MPR: oui
+  gestes . isolation . protection solaire toiture . MPR: oui
+  gestes . isolation . protection solaire toiture . MPR . surface: 1
+  gestes . isolation . bardage ventilé . MPR . surface: 1
+  gestes . isolation . bardage ventilé . MPR: 1
+  gestes . isolation . pare-soleil horizontal . MPR . surface: 1
+  gestes . isolation . pare-soleil horizontal . MPR: oui
+  gestes . isolation . protection solaire vitres . MPR . surface: 1
+  gestes . ventilation . brasseurs . MPR: oui
+  gestes . ventilation . clim . MPR: oui
 copropriete:
   copropriété . condition 15 ans: oui
   copropriété . nombre de logements: 30
+  vous . propriétaire . statut: 'copropriété'
   copropriété . condition résidence principale: oui
-  copropriété . gain énergétique: 'entre 35 % et 50 %'
+  copropriété . gain énergétique: "'entre 35 % et 50 %'"
   copropriété . bonus sortie passoire: oui
   copropriété . bonus copropriété fragile: non
   copropriété . montant travaux: 60000
 CEE:
   logement . commune: "'75056'"
   CEE . projet . remplacement chaudière thermique: non
+  vous . propriétaire . statut: 'propriétaire'
+  logement . propriétaire occupant: oui
   logement . période de construction: "'au moins 15 ans'"
   logement . type: maison
   logement . surface: 100
+  ménage . personnes: 1
+  ménage . revenu: 23000
+  ménage . commune: "'75056'"
   gestes . chauffage . PAC . air-eau: oui
-  gestes . chauffage . PAC . air-eau . CEE . usage: "'chauffage et eau chaude'"
-  gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 170 % et 200 %'"
+  gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
+  gestes . isolation . plancher bas . CEE . surface: 1
+  gestes . isolation . murs extérieurs . CEE . surface: 1
+  gestes . isolation . murs intérieurs . CEE . surface: 1
+  gestes . chauffage . PAC . air-air . CEE . SCOP: 4
+  gestes . chauffage . PAC . géo . CEE . Etas: "'entre 111 % et 169 %'"
+  gestes . ventilation . double flux . CEE . type de ventilation: "'autoréglable'"
+  gestes . isolation . vitres . MPR . quantité: 1
+  gestes . isolation . rampants . MPR . surface: 1
+  gestes . isolation . toitures terrasses . MPR . surface : 1
 category-mpr:
   vous . propriétaire . statut: 'propriétaire'
   logement . propriétaire occupant: oui
@@ -57,14 +85,15 @@ category-mpr:
 ptz:
   vous . propriétaire . statut: 'propriétaire'
   logement . résidence principale: oui
-  logement . période de construction: 'au moins 15 ans'
+  logement . période de construction: "'au moins 15 ans'"
+  logement . commune: "'75056'"
   DPE . actuel: 6
   projet . DPE visé: 3
 par:
   vous . propriétaire . statut: 'propriétaire'
   logement . propriétaire occupant: oui
   logement . résidence principale propriétaire: oui
-  logement . période de construction: 'au moins 15 ans'
+  logement . période de construction: "'au moins 15 ans'"
   logement . commune: "'75056'"
   ménage . personnes: 2
   ménage . revenu: 20002
@@ -95,11 +124,35 @@ geste:
   CEE . projet . remplacement chaudière thermique: non
   logement . type: 'maison'
   logement . surface: 135
-  gestes . chauffage . PAC . air-eau . CEE . usage: 'chauffage et eau chaude'
-  gestes . chauffage . PAC . air-eau . CEE . Etas: 'supérieur à 200 %'
+  gestes . chauffage . PAC . air-eau . CEE . Etas: "'entre 111 % et 139 %'"
+  gestes . ventilation . double flux . CEE . type de ventilation: "'autoréglable'"
+  gestes . isolation . plancher bas . CEE . surface: 1
+  gestes . chauffage . PAC . air-air . CEE . SCOP: 4
+  gestes . chauffage . PAC . géo . CEE . Etas: "'entre 111 % et 169 %'"
+  gestes . isolation . vitres . MPR . quantité: 1
+  gestes . isolation . toitures terrasses . MPR . surface: 1
+  gestes . isolation . murs: oui
+  gestes . isolation . murs . type: "'murs extérieurs'"
+  gestes . isolation . murs extérieurs: oui
+  gestes . isolation . murs intérieurs: oui
+  gestes . isolation . murs extérieurs . CEE . surface: 1
+  gestes . isolation . murs intérieurs . CEE . surface: 1
+  gestes . isolation . rampants . MPR . surface: 1
+  gestes . chauffage . solaire . chauffe-eau solaire . capacité: 30
+  gestes . isolation . surtoiture ventilée . MPR . surface: 1
+  gestes . isolation . surtoiture ventilée . MPR: oui
+  gestes . isolation . protection solaire toiture . MPR: oui
+  gestes . isolation . protection solaire toiture . MPR . surface: 1
+  gestes . isolation . pack chaleur toiture . surface: 1
+  gestes . isolation . bardage ventilé . MPR . surface: 1
+  gestes . isolation . bardage ventilé . MPR: 1
+  gestes . isolation . pare-soleil horizontal . MPR . surface: 1
+  gestes . isolation . pare-soleil horizontal . MPR: oui
+  gestes . isolation . protection solaire vitres . MPR . surface: 1
+  gestes . isolation . protection solaire murs . surface: 1
 taxe fonciere:
   vous . propriétaire . statut: 'propriétaire'
   taxe foncière . condition de dépenses: oui
-  logement . période de construction: 'au moins 15 ans'
+  logement . période de construction: "'au moins 15 ans'"
   logement . commune: "'75056'"
   logement . type: 'maison'

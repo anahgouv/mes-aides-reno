@@ -93,7 +93,6 @@ isolation . murs . type:
     possibilités:
       - murs extérieurs
       - murs intérieurs
-  montant:
 isolation . murs . type . murs extérieurs:
   valeur: murs extérieurs
   titre: "Par l'extérieur"
