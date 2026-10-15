@@ -13,7 +13,6 @@ import Publicodes from 'publicodes'
 import { Loader } from '@/components/UI'
 import Button from '@codegouvfr/react-dsfr/Button'
 import Select from '@codegouvfr/react-dsfr/Select'
-import Link from 'next/link'
 
 export default function Endpoint({ type }) {
   const [method, setMethod] = useState('POST')
@@ -126,14 +125,6 @@ export default function Endpoint({ type }) {
     setYaml(newYaml)
   }
 
-  const documentationUrl =
-    'documentation/' +
-    ruleToEvaluate[type]
-      .split(' . ')
-      // Problème d'encodage sur les tirets (ex: PAC "air-eau" non reconnu)
-      .map((e) => e.replace(/-/g, '%E2%80%91'))
-      .join('/')
-
   return (
     <>
       <div
@@ -153,18 +144,6 @@ export default function Endpoint({ type }) {
           <option value="POST">POST</option>
           <option value="GET">GET</option>
         </Select>
-      </div>
-      <div
-        css={`
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 1rem;
-        `}
-      >
-        {type != 'eligibilite' && (
-          <Link href={documentationUrl}>Documentation</Link>
-        )}
       </div>
       {method === 'GET' && (
         <div className="fr-callout">

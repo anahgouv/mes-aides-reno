@@ -75,17 +75,6 @@ const PersonaLink = ({ enrichedSituation, personaIndex, keepPersonaBar }) => {
       >
         Injecter
       </Link>
-      <small>
-        <Link
-          href={
-            '/documentation/aides/?' +
-            new URLSearchParams(encodeSituation(enrichedSituation)).toString()
-          }
-          title="Inspection de la documentation chargée avec la situation du persona"
-        >
-          🕵️
-        </Link>
-      </small>
     </div>
   )
 }

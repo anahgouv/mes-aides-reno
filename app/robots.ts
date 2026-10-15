@@ -6,8 +6,7 @@ const robots: MetadataRoute.Robots = () => {
   return {
     rules: {
       userAgent: '*',
-      allow: '/',
-      disallow: '/documentation/',
+      allow: '/'
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   }
