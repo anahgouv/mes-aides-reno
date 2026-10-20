@@ -106,6 +106,7 @@ chauffage . solaire . chauffe-eau solaire . bonus outre-mer . barème Guyane:
 chauffage . solaire . chauffe-eau solaire . capacité:
   question: Quelle est la capacité en litres du chauffe-eau solaire que vous comptez installer ?
   unité: L
+  applicable si: outre-mer . DROM
 
 chauffage . solaire . chauffe-eau solaire . bonus outre-mer . prime FEDER:
   applicable si: éligible aide complémentaire FEDER

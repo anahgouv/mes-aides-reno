@@ -95,8 +95,8 @@ CEE . rénovation d'ampleur . facteur correctif:
     - sinon: 1.3
 
 #CEE : prix du kWh Cumac — précarité et classique à mettre à jour
-CEE . prix kWh Cumac Précarité: 0.002
-CEE . prix kWh Cumac Classique: 0.001
+CEE . prix kWh Cumac Précarité: 0.01010
+CEE . prix kWh Cumac Classique: 0.00685
 
 CEE . prix kWh Cumac profil prix:
  variations:

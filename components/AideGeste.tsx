@@ -64,11 +64,26 @@ export const getInfoForPrime = ({ engine, dottedName, situation }) => {
         ),
     }
   }
+
   if (typeof rules[dottedNameOM] !== 'undefined') {
+    const questionName = rules[dottedNameOM + ' . question']
+
+    const questionRule = questionName
+      ? dottedName + ' . ' + questionName
+      : undefined
+
+    const applicableSi = questionRule
+      ? rules[questionRule]?.['applicable si']
+      : undefined
+
+    const isQuestionApplicable =
+      !applicableSi || engineSituation.evaluate(applicableSi).nodeValue === true
+
     infoOM = {
-      questions: rules[dottedNameOM + ' . question']
-        ? dottedName + ' . ' + rules[dottedNameOM + ' . question']
-        : {},
+      questions:
+        questionRule && rules[questionRule]?.question && isQuestionApplicable
+          ? [questionRule]
+          : [],
     }
   }
 
