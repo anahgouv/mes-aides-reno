@@ -7,7 +7,7 @@
 # =================================================================
 # Stage 1: Base image
 # =================================================================
-FROM node:22-alpine3.22 AS base
+FROM node:22.23.4-alpine3.24 AS base
 
 # Install system dependencies:
 # - libc6-compat: Alpine Linux compatibility (required for some native modules)

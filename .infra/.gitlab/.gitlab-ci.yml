@@ -32,7 +32,7 @@ variables:
   CONTAINER_REGISTRY: france-renov-docker-hosted-repo.anah.fr
   CONTAINER_HOSTED: france-renov-docker-group-repo.anah.fr
   CONTAINER_IMAGE: mair-app
-  NODE_IMAGE: "node:22-alpine3.22"
+  NODE_IMAGE: "node:22.23.4-alpine3.24"
   ALPINE_IMAGE: "alpine:3.22"
   CURL_IMAGE: "curlimages/curl:8.17.0"
   DOCKER_CLI_IMAGE: "docker:27.5.1-cli"
