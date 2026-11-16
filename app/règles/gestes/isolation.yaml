@@ -233,7 +233,7 @@ isolation . rampants . CEE . barème:
     - si: CEE . région = 'H2'
       alors: 1400
     - si: CEE . région = 'H3'
-      alors: 900
+      alors: 920
 
 isolation . toitures terrasses:
   titre: Isolation thermique des toitures terrasses
