@@ -49,4 +49,24 @@ describe('getCommuneServer', () => {
     expect(await call()).toBeNull()
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
+
+  it('renvoie null pour un 400', async () => {
+    fetchMock.mockResolvedValue(new Response('', { status: 400 }))
+    expect(await call()).toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('lève ExternalServiceError sur une 500 sans retenter', async () => {
+    fetchMock.mockResolvedValue(new Response('', { status: 500 }))
+    await expect(call()).rejects.toBeInstanceOf(ExternalServiceError)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('retente quand le corps JSON est invalide', async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response('<html>proxy</html>'))
+      .mockResolvedValueOnce(ok())
+    expect(await call()).toEqual(commune)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
 })

@@ -20,7 +20,12 @@ export class ExternalServiceError extends Error {
   }
 }
 
-export type FetchWithRetryOptions = {
+export type FetchWithRetryOptions<T = Response> = {
+  /**
+   * Lit la réponse (corps compris) à l'intérieur de la tentative. Sans elle,
+   * la réponse est rendue telle quelle et son corps reste à lire par l'appelant.
+   */
+  read?: (response: Response) => Promise<T>
   /** Délai maximal d'une tentative. */
   timeoutMs?: number
   /** Nombre de tentatives supplémentaires après la première. */
@@ -64,7 +69,7 @@ function logFailure(
  * épuisées, lève une `ExternalServiceError`.
  * À réserver aux requêtes idempotentes (GET).
  */
-export async function fetchWithRetry(
+export async function fetchWithRetry<T = Response>(
   service: string,
   url: string,
   init: RequestInit = {},
@@ -72,9 +77,14 @@ export async function fetchWithRetry(
     timeoutMs = 5000,
     retries = 1,
     minTimeout = 200,
-  }: FetchWithRetryOptions = {},
-): Promise<Response> {
-  const attempt = async () => {
+    read,
+  }: FetchWithRetryOptions<T> = {},
+): Promise<T> {
+  // Une URL invalide est une erreur de configuration : inutile de la retenter,
+  // et elle ne doit pas passer pour une indisponibilité du service.
+  new URL(url)
+
+  const attempt = async (): Promise<T> => {
     const timeout = AbortSignal.timeout(timeoutMs)
     const signal = init.signal
       ? AbortSignal.any([init.signal, timeout])
@@ -100,7 +110,18 @@ export async function fetchWithRetry(
         { status: response.status },
       )
     }
-    return response
+    if (!read) return response as T
+    // Le timeout couvre aussi la lecture du corps : on lit donc ici, pour que
+    // un corps trop lent ou illisible soit retenté comme le reste.
+    try {
+      return await read(response)
+    } catch (error) {
+      throw new ExternalServiceError(
+        service,
+        `${service} : corps de la réponse illisible ou trop lent`,
+        { cause: error, status: response.status },
+      )
+    }
   }
 
   return pRetry(attempt, {
@@ -111,7 +132,7 @@ export async function fetchWithRetry(
         attempt: attemptNumber,
         retriesLeft,
         status: (error as ExternalServiceError).status,
-        cause: (error.cause as Error | undefined)?.name ?? error.name,
+        cause: (error.cause as Error | undefined)?.name ?? 'sans cause',
       })
     },
   })

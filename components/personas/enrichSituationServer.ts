@@ -10,21 +10,30 @@ export default function enrichSituationServer(situation) {
 }
 
 async function fetchCommune(codeCommune: string) {
-  const response = await fetchWithRetry(
-    'API géo (communes)',
+  const service = 'API géo (communes)'
+  const { status, commune } = await fetchWithRetry(
+    service,
     `${process.env.NEXT_PUBLIC_GEO_API_BASE_URL}/communes/${codeCommune}`,
+    {},
+    {
+      read: async (response) => {
+        if (!response.ok) {
+          await response.body?.cancel().catch(() => {})
+          return { status: response.status, commune: null }
+        }
+        return { status: response.status, commune: await response.json() }
+      },
+    },
   )
+  if (commune) return commune
   // Un code INSEE inconnu donne un 404 au corps non JSON : on le distingue
   // d'une panne de l'API géo, qui ne doit pas passer pour un code invalide.
-  if (response.status === 404 || response.status === 400) return null
-  if (!response.ok) {
-    throw new ExternalServiceError(
-      'API géo (communes)',
-      `API géo : réponse ${response.status} pour la commune ${codeCommune}`,
-      { status: response.status },
-    )
-  }
-  return await response.json()
+  if (status === 404 || status === 400) return null
+  throw new ExternalServiceError(
+    service,
+    `API géo : réponse ${status} pour la commune ${codeCommune}`,
+    { status },
+  )
 }
 
 // Côté serveur, on interroge l'API géo directement plutôt que via notre route
