@@ -1,0 +1,54 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  CommuneServiceError,
+  getCommuneServer,
+} from '@/components/personas/enrichSituationServer'
+
+// Évite de charger les CSV (non gérés par vitest) importés par la route communes
+vi.mock('@/app/api/communes/route', () => ({ buildEligilityObject: vi.fn() }))
+
+const commune = {
+  codeRegion: '11',
+  codeDepartement: '75',
+  codeEpci: '200054781',
+}
+const ok = () => new Response(JSON.stringify(commune), { status: 200 })
+
+describe('getCommuneServer', () => {
+  const fetchMock = vi.fn()
+
+  beforeEach(() => {
+    fetchMock.mockReset()
+    vi.stubGlobal('fetch', fetchMock)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  const call = () => getCommuneServer({ c: "'75056'" }, 'c')
+
+  it('retente après un timeout', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new DOMException('timeout', 'TimeoutError'))
+      .mockResolvedValueOnce(ok())
+    expect(await call()).toEqual(commune)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('lève CommuneServiceError si tous les essais échouent', async () => {
+    fetchMock.mockRejectedValue(new DOMException('timeout', 'TimeoutError'))
+    await expect(call()).rejects.toBeInstanceOf(CommuneServiceError)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('retente sur une 5xx', async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response('', { status: 502 }))
+      .mockResolvedValueOnce(ok())
+    expect(await call()).toEqual(commune)
+  })
+
+  it('renvoie null sans retry pour un code inconnu', async () => {
+    fetchMock.mockResolvedValue(new Response('Not found', { status: 404 }))
+    expect(await call()).toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
