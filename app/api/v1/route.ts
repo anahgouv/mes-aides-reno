@@ -3,10 +3,10 @@ import {
   getSituation,
 } from '@/components/publicodes/situationUtils'
 import rules from '@/app/règles/rules'
+import { ExternalServiceError } from '@/lib/httpClient'
 import Publicodes, { formatValue } from 'publicodes'
 import { useAides } from '@/components/ampleur/useAides'
 import enrichSituationServer, {
-  CommuneServiceError,
   getCommuneServer,
 } from '@/components/personas/enrichSituationServer'
 
@@ -119,12 +119,12 @@ async function apiResponse(method: string, request: Request) {
 
     return Response.json(response)
   } catch (error) {
-    // Une panne de l'API géo est une erreur de dépendance, pas de notre calcul
-    if (error instanceof CommuneServiceError) {
+    // Une panne d'un service externe n'est pas une erreur de notre calcul
+    if (error instanceof ExternalServiceError) {
       return Response.json(
         {
           error:
-            'Le service de données des communes est momentanément indisponible, merci de réessayer.',
+            "Un service externe nécessaire au calcul est momentanément indisponible, merci de réessayer.",
         },
         { status: 503, headers: { 'Retry-After': '2' } },
       )

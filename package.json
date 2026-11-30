@@ -55,6 +55,7 @@
     "micromark": "^4.0.2",
     "next": "15.5.28",
     "next-mdx-remote-client": "^2.1.10",
+    "p-retry": "^9.0.0",
     "papaparse": "^5.5.3",
     "postcss": "^8.5.14",
     "publicodes": "^1.6.1",

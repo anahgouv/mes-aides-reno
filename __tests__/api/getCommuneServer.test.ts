@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  CommuneServiceError,
-  getCommuneServer,
-} from '@/components/personas/enrichSituationServer'
+import { getCommuneServer } from '@/components/personas/enrichSituationServer'
+import { ExternalServiceError } from '@/lib/httpClient'
 
 // Évite de charger les CSV (non gérés par vitest) importés par la route communes
 vi.mock('@/app/api/communes/route', () => ({ buildEligilityObject: vi.fn() }))
@@ -33,9 +31,9 @@ describe('getCommuneServer', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  it('lève CommuneServiceError si tous les essais échouent', async () => {
+  it('lève ExternalServiceError si tous les essais échouent', async () => {
     fetchMock.mockRejectedValue(new DOMException('timeout', 'TimeoutError'))
-    await expect(call()).rejects.toBeInstanceOf(CommuneServiceError)
+    await expect(call()).rejects.toBeInstanceOf(ExternalServiceError)
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
