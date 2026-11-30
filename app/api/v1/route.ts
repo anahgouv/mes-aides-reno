@@ -44,8 +44,12 @@ async function apiResponse(method: string, request: Request) {
 
     let rawSituation =
       method === 'POST' ? await request.json() : getSituation(params, rules)
-    rawSituation = await handleCommuneData(rawSituation, 'ménage')
-    rawSituation = await handleCommuneData(rawSituation, 'logement')
+    // Les deux appels sont indépendants : en parallèle, le pire cas d'attente
+    // est celui d'un seul appel et non de la somme des deux.
+    await Promise.all([
+      handleCommuneData(rawSituation, 'ménage'),
+      handleCommuneData(rawSituation, 'logement'),
+    ])
     // De même, on récupère automatiquement l'éligibilité de la commune à Denormandie et exonération taxe foncière
     // Pour ne pas demander ses variables lors de l'appel API
     const situation = enrichSituationServer(rawSituation)
