@@ -34,7 +34,8 @@ describe('getCommuneServer', () => {
   it('lève ExternalServiceError si tous les essais échouent', async () => {
     fetchMock.mockRejectedValue(new DOMException('timeout', 'TimeoutError'))
     await expect(call()).rejects.toBeInstanceOf(ExternalServiceError)
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    // 1 tentative + 3 reprises
+    expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
   it('retente sur une 5xx', async () => {

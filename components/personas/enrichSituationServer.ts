@@ -16,6 +16,8 @@ async function fetchCommune(codeCommune: string) {
     `${process.env.NEXT_PUBLIC_GEO_API_BASE_URL}/communes/${codeCommune}`,
     {},
     {
+      timeoutMs: 5000,
+      retries: 3,
       read: async (response) => {
         if (!response.ok) {
           await response.body?.cancel().catch(() => {})
@@ -40,7 +42,7 @@ async function fetchCommune(codeCommune: string) {
 // /api/geo : celle-ci passerait par l'URL publique de l'application, que le
 // conteneur ne sait pas joindre (sortie par un proxy, pas de retour en épingle
 // vers le reverse-proxy). La requête resterait pendue jusqu'au 504.
-// L'appel est retenté une fois en cas de lenteur ponctuelle de l'API géo ou du proxy.
+// L'appel est retenté jusqu'à 3 fois (5 s par tentative) en cas de lenteur ponctuelle de l'API géo ou du proxy.
 export async function getCommuneServer(situation, type) {
   const codeCommune = situation?.[type]?.replace(/["']/g, '')
   if (!codeCommune) return null
