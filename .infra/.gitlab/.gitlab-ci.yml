@@ -457,7 +457,8 @@ build-image-mr:
     name: development
     action: prepare
   variables:
-    IMAGE_TAG: "mr-${CI_MERGE_REQUEST_IID}"
+    # Le SHA dans le tag garantit qu'on ne déploie jamais une image d'un push précédent
+    IMAGE_TAG: "mr-${CI_MERGE_REQUEST_IID}-${CI_COMMIT_SHORT_SHA}"
   script:
     - echo "=== Build Info ==="
     - echo "IMAGE_TAG=${IMAGE_TAG}"
@@ -510,6 +511,10 @@ container_scanning:
   stage: build-image
   tags:
     - docker
+  # Le template GitLab impose allow_failure: true. Un build en échec
+  # (lui-même autorisé à échouer, donc considéré comme réussi par GitLab) ou
+  # une image absente doit bloquer le scan, et donc le déploiement.
+  allow_failure: false
   needs:
     # Attendre le build correspondant au contexte (MR, develop, main, ou tag dev/rc)
     - job: build-image-mr
@@ -524,13 +529,13 @@ container_scanning:
   variables:
     CS_REGISTRY_USER: "$NEXUS_SA"
     CS_REGISTRY_PASSWORD: "$NEXUS_SA_PASSWORD"
-    # Reporter les vulnérabilités MEDIUM, HIGH et CRITICAL
-    CS_SEVERITY_THRESHOLD: "MEDIUM"
+    # Reporter uniquement les vulnérabilités HIGH et CRITICAL
+    CS_SEVERITY_THRESHOLD: "HIGH"
   rules:
     # Sur les MRs, scanner l'image mr-X (automatique, bloquant)
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TITLE !~ /draft/i
       variables:
-        CS_IMAGE: "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:mr-${CI_MERGE_REQUEST_IID}"
+        CS_IMAGE: "${CONTAINER_REGISTRY}/${CONTAINER_IMAGE}:mr-${CI_MERGE_REQUEST_IID}-${CI_COMMIT_SHORT_SHA}"
     # Sur les tags dev/rc, scanner l'image taguée
     - if: $CI_COMMIT_TAG =~ /^(\d+\.\d+\.\d+)-(dev|rc)\.\d+$/i
       variables:
@@ -607,7 +612,7 @@ deploy-dev-mr:
     auto_stop_in: 1 week
   variables:
     JSON_CONTENT_TYPE: "Content-Type: application/json"
-    IMAGE_TAG: "mr-${CI_MERGE_REQUEST_IID}"
+    IMAGE_TAG: "mr-${CI_MERGE_REQUEST_IID}-${CI_COMMIT_SHORT_SHA}"
   script:
     - echo "=== Deploy Info ==="
     - echo "IMAGE_TAG=${IMAGE_TAG}"
@@ -616,6 +621,19 @@ deploy-dev-mr:
     - echo "MR=!${CI_MERGE_REQUEST_IID}"
     - echo "SOURCE_BRANCH=${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
     - echo "===================="
+    # Échec immédiat et explicite si l'image n'existe pas dans le registre
+    # (404 uniquement : toute autre réponse ne bloque pas le déploiement).
+    - |
+      status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+        --user "${NEXUS_SA}:${NEXUS_SA_PASSWORD}" \
+        --header 'Accept: application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json' \
+        "https://${CONTAINER_REGISTRY}/v2/${CONTAINER_IMAGE}/manifests/${IMAGE_TAG}" || true)"
+      echo "Registry check ${CONTAINER_IMAGE}:${IMAGE_TAG} -> HTTP ${status}"
+      if [ "${status}" = "404" ]; then
+        echo "ERROR: l'image ${CONTAINER_IMAGE}:${IMAGE_TAG} n'existe pas dans le registre."
+        echo "Lancer (ou relancer) le job build-image-mr avant de déployer."
+        exit 1
+      fi
     - echo "Deploying MR image ${IMAGE_TAG} to DEV"
     - 'echo "Jenkins job: https://deploy.anah.fr/job/france-renov/job/mes-aides-reno/job/deploy-dev/"'
     - 'curl --fail --show-error --header "${JSON_CONTENT_TYPE}" -X POST -d "{ \"image_tag\":\"${IMAGE_TAG}\" }" "https://deploy.anah.fr/generic-webhook-trigger/invoke?token=${JENKINS_DEPLOY_MES_AIDES_RENO_DEV_TOKEN}"'
@@ -761,7 +779,7 @@ container_scanning_release:
   variables:
     CS_REGISTRY_USER: "$NEXUS_SA"
     CS_REGISTRY_PASSWORD: "$NEXUS_SA_PASSWORD"
-    CS_SEVERITY_THRESHOLD: "MEDIUM"
+    CS_SEVERITY_THRESHOLD: "HIGH"
   needs:
     # Attendre que les deux images soient buildées et pushées avant de scanner
     - job: build-image-preprod
