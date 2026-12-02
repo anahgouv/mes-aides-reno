@@ -9,6 +9,7 @@ export default function MapMarkers({
   selectMarker = ()=>null,
   icon = 'map-marker.png',
   selected,
+  fitBounds = true
 }) {
   const selectedId = getCoproId(selected)
   useEffect(() => {
@@ -43,12 +44,11 @@ export default function MapMarkers({
         bounds.extend(feature.geometry.coordinates)
         return marker
       })
-    if (markers && markers.length > 0) {
-      map.fitBounds(bounds, { maxZoom: 17, padding: 160, bearing: -30,pitch: 30 })
-    } else {
-      map.setCenter([2.3522, 48.8566])
-      map.setZoom(12)
+
+    if (fitBounds && markers?.length > 0) {
+      map.fitBounds(bounds, { maxZoom: 17, padding: 160, bearing: -30, pitch: 30})
     }
+
     return () => {
       markers && markers.forEach((marker) => marker.remove())
     }

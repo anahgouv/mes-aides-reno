@@ -7,7 +7,6 @@ import MapMarkers from './AddressSearchMapMarkers'
 import CoproBlock from './CoproBlock'
 import DPEMarkers from './dpe/DPEMarkers'
 import CoproNotFound from './copropriete/CoproNotFound'
-import { getServerUrl } from './getAppUrl'
 import useAddAddressMap from './useAddAddressMap'
 import { encodeSituation } from './publicodes/situationUtils'
 import useSetSearchParams from './useSetSearchParams'
@@ -59,24 +58,14 @@ export default function AddressSearch({ setChoice, situation, type }) {
   }, [clicked, setCopros, setError])
 
   useEffect(() => {
-    return //TODO disactivated for now in the copro route
-    if (!clicked) return
+    if (!map || !clicked) return
 
-    const [lat, lon] = clicked.geometry.coordinates
-    async function fetchDPE() {
-      try {
-        const url = `${getServerUrl()}/findDPE/${lon}/${lat}`
-        const request = await fetch(url)
-        const json = await request.json()
-        setDpes(json)
-        setError(null)
-      } catch (e) {
-        console.error(e)
-        setError({ message: 'Erreur pendant la récupération des DPEs' })
-      }
-    }
-    fetchDPE()
-  }, [clicked, setDpes, setError])
+    map.flyTo({
+      center: clicked.geometry.coordinates,
+      zoom: 14,
+      essential: true,
+    })
+  }, [map, clicked])
 
   useEffect(() => {
     if (!validInput) return
@@ -163,7 +152,7 @@ export default function AddressSearch({ setChoice, situation, type }) {
               )
             })}
         </ResultsList>
-        {copros?.length && selectedCoproId == null && (
+        {copros?.length > 0 && selectedCoproId == null && (
           <small
             css={`
               margin: 0.2rem 0 0.2rem 0.1rem;
@@ -206,7 +195,12 @@ export default function AddressSearch({ setChoice, situation, type }) {
         )}
         {copro && <CoproBlock copro={copro} setCopro={setCopro} />}
         {map && active && (
-          <MapMarkers map={map} data={results} selectMarker={setClicked} />
+          <MapMarkers
+            map={map}
+            data={results}
+            selectMarker={setClicked}
+            fitBounds={!clicked}
+          />
         )}
         {copros && (
           <MapMarkers

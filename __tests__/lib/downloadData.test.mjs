@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { EventEmitter } from 'events'
-import { downloadFile, downloadAllFiles } from './downloadData.mjs'
+import { downloadFile, downloadAllFiles } from '../../lib/downloadData.mjs'
 
 // Mock pour créer un WriteStream simulé
 const createMockWriteStream = () => {

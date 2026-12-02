@@ -220,7 +220,6 @@ export async function handleCommuneData(rawSituation, type) {
     }
     // Récupèrer les données de la commune
     const commune = await getCommuneServer(rawSituation, type + ' . commune')
-
     // Vérifier si le code INSEE est valide
     if (rawSituation[type + ' . commune'] && !commune) {
       throw new Error(
@@ -262,7 +261,7 @@ async function logRequest(token: string, fields: string, isTest: boolean) {
     e_a: fields,
     e_n: token,
   })
-
-  await fetch(`${baseUrl}?${matomoParams.toString()}`)
+  // Ajoute le point d'entrée matomo.php à l'URL pour envoyer les données de tracking à Matomo.
+  await fetch(`${baseUrl}matomo.php?${matomoParams.toString()}`)
 }
 

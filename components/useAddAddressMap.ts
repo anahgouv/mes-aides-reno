@@ -1,7 +1,13 @@
-import maplibregl from 'maplibre-gl'
+import { GeolocateControl, Map, NavigationControl, setWorkerUrl} from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useEffect, useState } from 'react'
 
+setWorkerUrl(
+  new URL(
+    'maplibre-gl/dist/maplibre-gl-worker.mjs',
+    import.meta.url,
+  ).toString(),
+)
 const defaultCenter = [1.86, 46.67]
 export const defaultZoom = 4.8
 const defaultHash = `#${defaultZoom}/${defaultCenter[1]}/${defaultCenter[0]}`
@@ -16,7 +22,7 @@ export default function useAddAddressMap(mapContainerRef, setLocation, active) {
   useEffect(() => {
     if (!mapContainerRef.current) return undefined
 
-    const newMap = new maplibregl.Map({
+    const newMap = new Map({
       container: mapContainerRef.current,
       style: `https://openmaptiles.geo.data.gouv.fr/styles/osm-bright/style.json`,
       center: defaultCenter,
@@ -25,7 +31,7 @@ export default function useAddAddressMap(mapContainerRef, setLocation, active) {
       maxBounds: maxBoundsHexagone,
     })
     newMap.addControl(
-      new maplibregl.NavigationControl({
+      new NavigationControl({
         visualizePitch: true,
         showZoom: true,
         showCompass: true,
@@ -33,7 +39,7 @@ export default function useAddAddressMap(mapContainerRef, setLocation, active) {
       'top-right',
     )
 
-    const geolocate = new maplibregl.GeolocateControl({
+    const geolocate = new GeolocateControl({
       positionOptions: {
         enableHighAccuracy: true,
       },

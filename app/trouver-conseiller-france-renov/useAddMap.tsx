@@ -1,7 +1,6 @@
-import maplibregl from 'maplibre-gl'
 import { useEffect, useState } from 'react'
-import { useMediaQuery } from 'usehooks-ts'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { GeolocateControl, Map, NavigationControl } from 'maplibre-gl'
 
 const defaultCenter = [1.86, 46.67]
 export const defaultZoom = 4.8
@@ -13,7 +12,7 @@ export default function useAddMap(mapContainerRef, setLocation) {
   useEffect(() => {
     if (!mapContainerRef.current) return undefined
 
-    const newMap = new maplibregl.Map({
+    const newMap = new Map({
       container: mapContainerRef.current,
       style: `https://api.protomaps.com/styles/v2/light.json?key=d1510405cab9980c`,
       center: defaultCenter,
@@ -21,7 +20,7 @@ export default function useAddMap(mapContainerRef, setLocation) {
       hash: true,
     })
     newMap.addControl(
-      new maplibregl.NavigationControl({
+      new NavigationControl({
         visualizePitch: true,
         showZoom: true,
         showCompass: true,
@@ -29,7 +28,7 @@ export default function useAddMap(mapContainerRef, setLocation) {
       'top-right',
     )
 
-    const geolocate = new maplibregl.GeolocateControl({
+    const geolocate = new GeolocateControl({
       positionOptions: {
         enableHighAccuracy: true,
       },
