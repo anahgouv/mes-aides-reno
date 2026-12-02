@@ -781,3 +781,78 @@ container_scanning_release:
 # =================================================================
 # Note: Les déploiements preprod/prod sont gérés directement via Jenkins.
 # GitLab CI ne fait que builder les images, Jenkins se charge du déploiement.
+
+# =================================================================
+# GitLab Release Stage (auto)
+# =================================================================
+# Crée une GitLab Release (avec changelog) sur le repository de travail
+# lors des releases de production. Ne publie rien à l'extérieur : la
+# publication vers le mirroir GitLab (mes-aides-reno/mair), elle-même
+# mirrorée vers GitHub public par le SIDP, reste un geste manuel via
+# .infra/scripts/publish-to-gitlab-mirror.sh.
+#
+# Variable CI requise :
+#   - CI_JOB_TOKEN  : fourni nativement par GitLab, aucune configuration
+#
+# Processus :
+#   1. Clone complet (historique + tags) pour calculer le changelog
+#   2. Crée la GitLab Release avec JReleaser (changelog conventional-commits)
+# ---------------------------------------------------------------------
+gitlab-release:
+  stage: release
+  image: eclipse-temurin:21-jdk-alpine
+  tags:
+    - docker
+  extends: .rules-gitlab-release
+  timeout: 15 minutes
+  needs:
+    - job: build-image-prod
+      artifacts: false
+    - job: container_scanning_release
+      optional: true
+      artifacts: false
+  variables:
+    JRELEASER_VERSION: "1.27.0"
+    # Empreinte du jar : à mettre à jour avec la version
+    JRELEASER_SHA256: "ed2c86583cca6fdbb9baaeaa2f135a10f7a74092b6200e0d604738b22c6bd52f"
+    # Clone complet pour avoir l'historique des tags (nécessaire pour le changelog)
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0
+  environment:
+    name: gitlab-release
+    url: https://gitlab.anah.fr/france-renov/mes-aides-reno/app/-/releases
+  before_script:
+    - apk add --no-cache git curl bash
+    - echo "Installing JReleaser ${JRELEASER_VERSION}..."
+    - |
+      curl -fsSLO "https://github.com/jreleaser/jreleaser/releases/download/v${JRELEASER_VERSION}/jreleaser-tool-provider-${JRELEASER_VERSION}.jar"
+    - echo "${JRELEASER_SHA256}  jreleaser-tool-provider-${JRELEASER_VERSION}.jar" | sha256sum -c -
+  script:
+    - echo "========================================"
+    - echo "  GitLab Release"
+    - echo "========================================"
+    - echo "VERSION=${CI_COMMIT_TAG}"
+    - echo "========================================"
+
+    # Tag stable précédent (hors -rc.N) : base de calcul du changelog
+    - |
+      PREVIOUS_STABLE_TAG="$(git describe --tags --abbrev=0 \
+        --match '[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' "${CI_COMMIT_TAG}^" 2>/dev/null || true)"
+      export PREVIOUS_STABLE_TAG
+      echo "PREVIOUS_STABLE_TAG=${PREVIOUS_STABLE_TAG:-<aucun>}"
+
+    # Créer la release GitLab avec JReleaser (token CI natif du job)
+    - |
+      JRELEASER_PROJECT_VERSION="${CI_COMMIT_TAG}" \
+      JRELEASER_GITLAB_TOKEN="${CI_JOB_TOKEN}" \
+      java -jar "jreleaser-tool-provider-${JRELEASER_VERSION}.jar" \
+        release \
+        --config-file=".infra/jreleaser/jreleaser.yml" \
+        --basedir="${CI_PROJECT_DIR}" \
+        --debug
+
+    - echo ""
+    - echo "========================================"
+    - echo "  Release completed successfully!"
+    - echo "========================================"
+    - echo "Version=${CI_COMMIT_TAG}"

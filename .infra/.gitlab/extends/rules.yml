@@ -9,7 +9,8 @@
 # MR (non-draft)             -> quality/test jobs (auto), build-image-mr (manuel, facultatif), container-scanning (auto), deploy-dev-mr (manuel, facultatif)
 # Tag 1.0.0-dev.N            -> dependency-scanning (auto), build-image-dev (auto), container-scanning (auto)
 # Tag 1.0.0-rc.N             -> dependency-scanning (auto), build-image-rc (auto), container-scanning (auto), deploy-recette (manuel)
-# Tag 1.0.0                  -> dependency-scanning (auto), build-image-preprod/prod (auto), container-scanning-release (auto)
+# Tag 1.0.0                  -> dependency-scanning (auto), build-image-preprod/prod (auto), container-scanning-release (auto),
+#                               gitlab-release (auto)
 #                               (deploy preprod/prod géré par Jenkins)
 #
 # Security Chain (tags prod):
@@ -107,3 +108,13 @@
       when: manual
       allow_failure: true
     - when: never
+
+# ---------------------------------------------------------------------
+# GitLab Release Rules (auto, only on production tags)
+# ---------------------------------------------------------------------
+# Create a GitLab Release (with changelog) on the working repository when a
+# production tag is created (format: 1.0.0, without -dev or -rc suffix)
+.rules-gitlab-release:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+      when: on_success

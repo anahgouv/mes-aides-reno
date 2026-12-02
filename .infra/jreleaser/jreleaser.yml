@@ -1,0 +1,166 @@
+# =============================================================================
+# Configuration JReleaser pour la création de releases (internes) sur GitLab
+# =============================================================================
+#
+# Ce fichier configure JReleaser pour créer des GitLab Releases, avec un
+# changelog automatique basé sur les conventional commits, sur le repository
+# de travail (gitlab.anah.fr/france-renov/mes-aides-reno/app).
+#
+# La publication vers le repository GitLab miroir (mes-aides-reno/mair, lui
+# même mirroré vers GitHub public par le SIDP) est gérée séparément par
+# .infra/scripts/publish-to-gitlab-mirror.sh et ne crée pas de release.
+#
+# Documentation : https://jreleaser.org/guide/latest/
+#
+# Variables d'environnement requises :
+#   - JRELEASER_GITLAB_TOKEN    : token GitLab pour créer la release
+#                                 (CI_JOB_TOKEN du job, cf. .gitlab-ci.yml)
+#   - JRELEASER_PROJECT_VERSION : version à releaser (ex: 1.0.0)
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Informations du projet
+# -----------------------------------------------------------------------------
+project:
+  name: mes-aides-reno
+  description: Simulateur d'aides a la renovation énergétique - Mes Aides Reno
+  longDescription: |
+    Mes Aides Reno est un simulateur permettant aux particuliers d'estimer
+    les aides financières disponibles pour leurs projets de renovation
+    énergétique. Developpé et maintenu par l'ANAH (Agence Nationale de l'Habitat).
+  links:
+    homepage: https://mesaidesreno.beta.gouv.fr
+  license: MIT
+  copyright: ANAH
+  authors:
+    - DINUM
+    - ANAH
+  tags:
+    - anah
+    - renovation
+    - énergie
+    - aides
+    - simulateur
+    - france-renov
+
+# -----------------------------------------------------------------------------
+# Configuration de la release GitLab (repository de travail)
+# -----------------------------------------------------------------------------
+release:
+  gitlab:
+    # Groupe/sous-groupe et repository GitLab
+    owner: france-renov/mes-aides-reno
+    name: app
+    branch: master
+
+    # Instance GitLab auto-hébergée (ANAH)
+    host: gitlab.anah.fr
+    apiEndpoint: https://gitlab.anah.fr
+
+    # Options de la release
+    overwrite: true
+    prerelease:
+      enabled: false
+
+    # Format du tag et du nom de release
+    tagName: '{{projectVersion}}'
+    releaseName: 'Version {{projectVersion}}'
+
+    # Le tag existe déjà (c'est lui qui déclenche le job CI), JReleaser ne
+    # doit donc pas tenter d'en créer un nouveau.
+    skipTag: true
+
+    # Dernier tag stable (X.Y.Z) ancêtre du tag releasé, calculé par le job CI.
+    # Sans cela, JReleaser retient le tag -rc.N posé sur le même commit et
+    # génère un changelog vide.
+    previousTagName: '{{ Env.PREVIOUS_STABLE_TAG }}'
+
+    # Ne pas skip la release
+    skipRelease: false
+
+    # -----------------------------------------------------------------------------
+    # Configuration du changelog
+    # -----------------------------------------------------------------------------
+    # Le job tourne sur un clone complet du repo de travail (GIT_DEPTH: 0) :
+    # le changelog est donc calculé nativement par JReleaser depuis les
+    # messages de commit, sans fichier externe.
+    #
+    # Pas de preset : le preset conventional-commits exige un espace après
+    # les deux-points (`feat(X):texte` n'est pas reconnu) et ignore `hotfix`.
+    # Les règles ci-dessous sont plus tolérantes et les titres sont en français
+    # (JReleaser n'a pas de traduction intégrée).
+    changelog:
+      formatted: ALWAYS
+      format: '- {{commitShortHash}} {{commitTitle}}'
+      categoryTitleFormat: '## {{categoryTitle}}'
+      contributorsTitleFormat: '## Contributeurs'
+      # La phrase de remerciement est codée en dur en anglais : bloc désactivé.
+      contributors:
+        enabled: false
+      content: |
+        ## Notes de version
+
+        {{changelogChanges}}
+      hide:
+        categories:
+          - 'merge'
+      categories:
+        - key: 'features'
+          title: '🚀 Nouveautés'
+          labels: ['feat']
+          order: 10
+        - key: 'fixes'
+          title: '🐛 Corrections'
+          labels: ['fix']
+          order: 20
+        - key: 'changes'
+          title: '🔄️ Évolutions techniques'
+          labels: ['perf', 'refactor', 'style', 'revert']
+          order: 30
+        - key: 'tests'
+          title: '🧪 Tests'
+          labels: ['test']
+          order: 35
+        - key: 'tasks'
+          title: '🧰 Maintenance'
+          labels: ['chore']
+          order: 40
+        - key: 'build'
+          title: '🛠 Build et CI'
+          labels: ['build', 'ci']
+          order: 50
+        - key: 'docs'
+          title: '📝 Documentation'
+          labels: ['docs']
+          order: 60
+        - key: 'merge'
+          title: '🔀 Merges'
+          labels: ['merge']
+          order: 0
+      labelers:
+        - { label: 'merge', title: 'Merge branch', order: 0 }
+        - { label: 'merge', title: 'Merge pull', order: 1 }
+        - { label: 'feat', title: 'regex:^feat\b.*', order: 10 }
+        - { label: 'fix', title: 'regex:^(?:fix|hotfix)\b.*', order: 20 }
+        - { label: 'perf', title: 'regex:^perf\b.*', order: 30 }
+        - { label: 'refactor', title: 'regex:^refactor\b.*', order: 40 }
+        - { label: 'style', title: 'regex:^style\b.*', order: 50 }
+        - { label: 'revert', title: 'regex:^revert\b.*', order: 60 }
+        - { label: 'test', title: 'regex:^test\b.*', order: 70 }
+        - { label: 'chore', title: 'regex:^chore\b.*', order: 80 }
+        - { label: 'build', title: 'regex:^build\b.*', order: 90 }
+        - { label: 'ci', title: 'regex:^ci\b.*', order: 100 }
+        - { label: 'docs', title: 'regex:^docs\b.*', order: 110 }
+      # `type(scope): texte` devient `**scope** : texte` (espace après les
+      # deux-points facultatif).
+      replacers:
+        - search: '(?m)^(- [0-9a-f]{7} )\w+\(([^)]*)\)!?:?\s*'
+          replace: '$1**$2** : '
+
+    # -----------------------------------------------------------------------------
+    # Commit author pour les opérations Git de JReleaser (si nécessaire)
+    # -----------------------------------------------------------------------------
+    commitAuthor:
+      name: 'ANAH CI Bot'
+      email: 'ci@anah.gouv.fr'
