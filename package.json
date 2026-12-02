@@ -99,6 +99,9 @@
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^4.1.12"
   },
+  "resolutions": {
+    "sharp": "0.35.6"
+  },
   "engines": {
     "node": "22.x"
   },

@@ -173,6 +173,11 @@ publication du tag suivant.
 - Le jar JReleaser téléchargé est vérifié par empreinte SHA-256
   (`JRELEASER_SHA256`, à mettre à jour avec `JRELEASER_VERSION`).
 
+- `package.json` impose `resolutions.sharp` : `next` embarque sa propre version de `sharp`
+  et yarn 1 ne range alors qu'une seule libvips, à la racine. Sous Alpine, le build échoue
+  avec `libvips-cpp.so … No such file`. À retirer quand `next` et la racine résolvent
+  naturellement la même version.
+
 ---
 
 ## Fichiers de configuration
