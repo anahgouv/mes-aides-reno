@@ -38,6 +38,24 @@ changelog généré depuis les messages de commit (voir plus bas).
 - Configuration : `.infra/jreleaser/jreleaser.yml` (section `release.gitlab`).
 - Job : `.infra/.gitlab/.gitlab-ci.yml` (`gitlab-release`).
 
+### Rattrapage des releases des tags passés
+
+Le job ne se déclenche que sur les nouveaux tags (un pipeline de tag utilise le
+`.gitlab-ci.yml` du commit taggé). Pour les anciens tags, utiliser en local
+`.infra/scripts/backfill-releases.sh` :
+
+```bash
+# Dry-run (par défaut) : génère les changelogs dans /tmp/changelogs-backfill, sans rien créer
+.infra/scripts/backfill-releases.sh [--min-version 1.0.0] [tag ...]
+
+# Création réelle (ou remplacement) des releases GitLab
+JRELEASER_GITLAB_TOKEN=<token personnel, scope api> .infra/scripts/backfill-releases.sh --create [tag ...]
+```
+
+Même configuration JReleaser et même calcul du tag précédent que la CI. Le premier tag
+stable n'a pas de tag précédent : il est ignoré. Les releases créées portent la date du
+jour, pas celle du tag.
+
 ### Si `CI_JOB_TOKEN` est refusé par l'API GitLab
 
 Selon les réglages de scope des job tokens de l'instance, la création de release peut
@@ -187,5 +205,6 @@ publication du tag suivant.
 | `.infra/.gitlab/.gitlab-ci.yml` | Jobs `gitlab-release` (release interne, auto) et `publish-mirror` (miroir, manuel) |
 | `.infra/.gitlab/extends/rules.yml` | Règles `.rules-gitlab-release` et `.rules-publish-mirror` |
 | `.infra/jreleaser/jreleaser.yml` | Configuration JReleaser (release GitLab interne) |
+| `.infra/scripts/backfill-releases.sh` | Rattrapage local des releases GitLab des tags passés |
 | `.infra/scripts/publish-to-gitlab-mirror.sh` | Script de publication vers `mair` (CI et local) |
 | `.infra/github-exclude.txt` | Fichiers exclus de la publication vers `mair` (dont `.infra/` et `docs/internal/`, donc cette page) |
