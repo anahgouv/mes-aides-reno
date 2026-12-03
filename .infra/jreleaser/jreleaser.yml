@@ -101,10 +101,8 @@ release:
       # La phrase de remerciement est codée en dur en anglais : bloc désactivé.
       contributors:
         enabled: false
-      content: |
-        ## Notes de version
-
-        {{changelogChanges}}
+      # Pas de titre : GitLab affiche déjà « Release notes » au-dessus.
+      content: '{{changelogChanges}}'
       hide:
         categories:
           - 'merge'
