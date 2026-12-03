@@ -787,9 +787,7 @@ container_scanning_release:
 # =================================================================
 # Crée une GitLab Release (avec changelog) sur le repository de travail
 # lors des releases de production. Ne publie rien à l'extérieur : la
-# publication vers le mirroir GitLab (mes-aides-reno/mair), elle-même
-# mirrorée vers GitHub public par le SIDP, reste un geste manuel via
-# .infra/scripts/publish-to-gitlab-mirror.sh.
+# publication vers le miroir GitLab est le job manuel publish-mirror.
 #
 # Variable CI requise :
 #   - CI_JOB_TOKEN  : fourni nativement par GitLab, aucune configuration
@@ -856,3 +854,37 @@ gitlab-release:
     - echo "  Release completed successfully!"
     - echo "========================================"
     - echo "Version=${CI_COMMIT_TAG}"
+
+# ---------------------------------------------------------------------
+# Publication vers le miroir GitLab (tags de production, job manuel)
+# ---------------------------------------------------------------------
+# Ajoute le tag au miroir GitLab (mes-aides-reno/mair), lui-même mirroré vers
+# GitHub public par le SIDP. Append-only : un commit "Version X.Y.Z" en
+# fast-forward sur main, jamais de réécriture d'historique.
+#
+# Variables CI requises (protégées et masquées) :
+#   - MIRROR_PUSH_TOKEN : token de projet sur `mair`, scope write_repository,
+#                         rôle autorisé à pousser sur main
+#   - MIRROR_GIT_NAME / MIRROR_GIT_EMAIL : identité des commits du miroir
+# ---------------------------------------------------------------------
+publish-mirror:
+  stage: release
+  image: alpine:3.22
+  tags:
+    - docker
+  extends: .rules-publish-mirror
+  resource_group: publish-mirror
+  timeout: 15 minutes
+  needs:
+    - job: gitlab-release
+      artifacts: false
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0
+  before_script:
+    - apk add --no-cache git rsync bash
+    - git config --global user.name "${MIRROR_GIT_NAME}"
+    - git config --global user.email "${MIRROR_GIT_EMAIL}"
+  script:
+    - export MIRROR_REPO_URL="https://oauth2:${MIRROR_PUSH_TOKEN}@gitlab.anah.fr/mes-aides-reno/mair.git"
+    - bash .infra/scripts/publish-to-gitlab-mirror.sh --yes "${CI_COMMIT_TAG}"

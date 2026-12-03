@@ -10,7 +10,7 @@
 # Tag 1.0.0-dev.N            -> dependency-scanning (auto), build-image-dev (auto), container-scanning (auto)
 # Tag 1.0.0-rc.N             -> dependency-scanning (auto), build-image-rc (auto), container-scanning (auto), deploy-recette (manuel)
 # Tag 1.0.0                  -> dependency-scanning (auto), build-image-preprod/prod (auto), container-scanning-release (auto),
-#                               gitlab-release (auto)
+#                               gitlab-release (auto), publish-mirror (manuel)
 #                               (deploy preprod/prod géré par Jenkins)
 #
 # Security Chain (tags prod):
@@ -118,3 +118,11 @@
   rules:
     - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
       when: on_success
+
+# Publication vers le miroir : manuelle, uniquement sur les tags de production.
+# allow_failure: true évite de bloquer le pipeline tant que le job n'est pas lancé.
+.rules-publish-mirror:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+      when: manual
+      allow_failure: true
