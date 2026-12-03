@@ -52,6 +52,9 @@ release:
     # Groupe/sous-groupe et repository GitLab
     owner: france-renov/mes-aides-reno
     name: app
+    # ID numérique du projet : le groupe imbriqué ci-dessus n'est pas résolu
+    # correctement par JReleaser (404 « Project app does not exist »).
+    projectIdentifier: 311
     branch: master
 
     # Instance GitLab auto-hébergée (ANAH)
