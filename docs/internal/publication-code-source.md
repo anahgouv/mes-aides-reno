@@ -33,8 +33,9 @@ jamais directement sur GitHub**. Le flux est le suivant :
 se déclenche automatiquement et crée une **GitLab Release** sur ce repository, avec un
 changelog généré depuis les messages de commit (voir plus bas).
 
-- Authentification : `CI_JOB_TOKEN`, fourni nativement par GitLab — aucune variable
-  CI à configurer.
+- Authentification : variable CI `RELEASE_API_TOKEN` (protégée et masquée), un token de
+  projet créé sur ce repository (Settings > Access Tokens, scope `api`, rôle `Developer`
+  minimum, nom suggéré `ci-release-app`). Penser à surveiller son expiration.
 - Configuration : `.infra/jreleaser/jreleaser.yml` (section `release.gitlab`).
 - Job : `.infra/.gitlab/.gitlab-ci.yml` (`gitlab-release`).
 
@@ -56,15 +57,12 @@ Même configuration JReleaser et même calcul du tag précédent que la CI. Le p
 stable n'a pas de tag précédent : il est ignoré. Les releases créées portent la date du
 jour, pas celle du tag.
 
-### Si `CI_JOB_TOKEN` est refusé par l'API GitLab
+### Pourquoi pas `CI_JOB_TOKEN`
 
-Selon les réglages de scope des job tokens de l'instance, la création de release peut
-être refusée. Dans ce cas, créer un token d'accès **Project** (Settings > Access Tokens)
-avec le rôle `Maintainer` et le scope `api`, puis :
-
-1. Ajouter une variable CI `JRELEASER_GITLAB_TOKEN_OVERRIDE` (masked, protected)
-2. Dans le job `gitlab-release`, remplacer `JRELEASER_GITLAB_TOKEN="${CI_JOB_TOKEN}"`
-   par `JRELEASER_GITLAB_TOKEN="${JRELEASER_GITLAB_TOKEN_OVERRIDE}"`
+Avec `CI_JOB_TOKEN`, l'appel de JReleaser à l'API GitLab échoue en `404 Project Not Found`
+(constaté sur le tag `1.1.1`, alors que le même projet est accessible avec un token
+personnel). Probablement parce que JReleaser envoie le token comme un token personnel et
+non comme un job token. Un token de projet évite le problème.
 
 ### Calcul du changelog et tag précédent
 

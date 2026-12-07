@@ -14,7 +14,7 @@
 #
 # Variables d'environnement requises :
 #   - JRELEASER_GITLAB_TOKEN    : token GitLab pour créer la release
-#                                 (CI_JOB_TOKEN du job, cf. .gitlab-ci.yml)
+#                                 (RELEASE_API_TOKEN en CI, cf. .gitlab-ci.yml)
 #   - JRELEASER_PROJECT_VERSION : version à releaser (ex: 1.0.0)
 #
 # =============================================================================

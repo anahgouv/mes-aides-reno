@@ -807,8 +807,10 @@ container_scanning_release:
 # lors des releases de production. Ne publie rien à l'extérieur : la
 # publication vers le miroir GitLab est le job manuel publish-mirror.
 #
-# Variable CI requise :
-#   - CI_JOB_TOKEN  : fourni nativement par GitLab, aucune configuration
+# Variable CI requise (protégée et masquée) :
+#   - RELEASE_API_TOKEN : token de projet (scope api, rôle Developer minimum).
+#     CI_JOB_TOKEN ne convient pas : avec JReleaser, l'API répond
+#     404 « Project Not Found » (constaté sur le tag 1.1.1).
 #
 # Processus :
 #   1. Clone complet (historique + tags) pour calculer le changelog
@@ -857,10 +859,15 @@ gitlab-release:
       export PREVIOUS_STABLE_TAG
       echo "PREVIOUS_STABLE_TAG=${PREVIOUS_STABLE_TAG:-<aucun>}"
 
-    # Créer la release GitLab avec JReleaser (token CI natif du job)
+    # Créer la release GitLab avec JReleaser
+    - |
+      if [ -z "${RELEASE_API_TOKEN:-}" ]; then
+        echo "ERROR: la variable CI RELEASE_API_TOKEN n'est pas définie (tag protégé ?)"
+        exit 1
+      fi
     - |
       JRELEASER_PROJECT_VERSION="${CI_COMMIT_TAG}" \
-      JRELEASER_GITLAB_TOKEN="${CI_JOB_TOKEN}" \
+      JRELEASER_GITLAB_TOKEN="${RELEASE_API_TOKEN}" \
       java -jar "jreleaser-tool-provider-${JRELEASER_VERSION}.jar" \
         release \
         --config-file=".infra/jreleaser/jreleaser.yml" \
